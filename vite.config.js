@@ -11,6 +11,7 @@ export default defineConfig({
       input: {
         main: 'index.html',
         portfolio: 'portfolio.html',
+        resume: 'resume.html',
       },
     },
   },

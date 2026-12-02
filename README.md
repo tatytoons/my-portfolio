@@ -34,6 +34,10 @@ The portfolio's 163 MB video is stored with Git LFS. Install Git LFS and run
 video when it builds. Git LFS storage and bandwidth quotas may apply.
 To use your own domain, add it under Settings > Pages and put a `CNAME` file containing the domain in `public/`.
 
+The illustrated résumé is at `resume.html`; its downloadable one-page PDF lives
+in `public/tatyana-field-notes-resume.pdf`. The public copy keeps email and
+LinkedIn contact details and omits the location line.
+
 ## where things are
 
 | file | what it does |
@@ -42,6 +46,7 @@ To use your own domain, add it under Settings > Pages and put a `CNAME` file con
 | `src/components/Icons.jsx` | placeholder SVG icons, one per window id |
 | `src/components/Window.jsx` | the popup: title bar, drag, close |
 | `src/App.jsx` | opens, closes, focuses and stacks windows, dark mode, Esc to close |
+| `src/ResumePage.jsx` | illustrated field-notes résumé page |
 | `src/styles.css` | all styling and colors (variables at the top) |
 
 ## using your own icon art

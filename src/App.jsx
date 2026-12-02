@@ -451,6 +451,9 @@ export default function App() {
             <a className="portfolio-button" href="./portfolio.html">
               open my portfolio <span aria-hidden="true">↗</span>
             </a>
+            <a className="resume-home-link" href="./resume.html">
+              read my field notes résumé <span aria-hidden="true">↗</span>
+            </a>
           </div>
         </section>
 
