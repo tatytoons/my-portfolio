@@ -79,6 +79,8 @@ const creativeCategories = {
   Collaborations: ['Collaboration 1', 'Collaboration 2', 'Collaboration 3'],
 }
 
+const publicAsset = (filename) => `${import.meta.env.BASE_URL}${filename}`
+
 function getInitialTheme() {
   try {
     const saved = localStorage.getItem('theme')
@@ -415,10 +417,14 @@ export default function App() {
   }
 
   return (
-    <div className="site-shell" onClickCapture={playButtonClick}>
+    <div
+      className="site-shell"
+      onClickCapture={playButtonClick}
+      style={{ '--campaign-banner': `url("${publicAsset('campaign-banner.jpg')}")` }}
+    >
       <header className="site-header">
         <a className="wordmark" href="#top" aria-label="Tatyana home">
-          <img src="/tatyana-avatar-transparent.png" alt="Tatyana Toons character" />
+          <img src={publicAsset('tatyana-avatar-transparent.png')} alt="Tatyana Toons character" />
           <span>Tatyana Toons</span>
         </a>
         <button
@@ -434,7 +440,7 @@ export default function App() {
       <main className="dashboard" id="top">
         <section className="hero-banner" aria-labelledby="hero-title">
           <div className="hero-persona">
-            <img className="banner-persona" src="/tatyana-waving-transparent.png" alt="Tatyana waving hello" />
+            <img className="banner-persona" src={publicAsset('tatyana-waving-transparent.png')} alt="Tatyana waving hello" />
           </div>
           <div className="hero-copy">
             <p className="eyebrow"><span /> art with purpose</p>
@@ -451,7 +457,7 @@ export default function App() {
         <section className="content-panels" aria-label="Explore my work">
           <article className="content-panel about-panel">
             <div className="mini-persona">
-              <img src="/about-character.png" alt="Tatyana's illustrated character" />
+              <img src={publicAsset('about-character.png')} alt="Tatyana's illustrated character" />
             </div>
             <div className="panel-copy">
               <p className="eyebrow">{showFaq ? 'good to know' : 'a little introduction'}</p>
@@ -674,7 +680,7 @@ export default function App() {
               </a>
               <h3>Open to</h3>
               <p>Illustration, animation, storytelling, and creative collaborations.</p>
-              <img className="contact-illustration" src="/tatyana-contact.png" alt="Tatyana holding an envelope" />
+              <img className="contact-illustration" src={publicAsset('tatyana-contact.png')} alt="Tatyana holding an envelope" />
             </div>
           ) : selectedEntry.type === 'creative' ? (
             <div className="artwork-gallery">
@@ -685,7 +691,7 @@ export default function App() {
                     {selectedEntry.category === 'Animations' ? (
                       <video
                         className="artwork-image"
-                        src={`/animation-artwork${index === 0 ? '' : `-${index + 1}`}.mp4`}
+                        src={publicAsset(`animation-artwork${index === 0 ? '' : `-${index + 1}`}.mp4`)}
                         aria-label="Animated character artwork"
                         autoPlay
                         loop
@@ -708,7 +714,7 @@ export default function App() {
             <div className="project-detail">
               <img
                 className="project-detail-image"
-                src="/project-one-spider.png"
+                src={publicAsset('project-one-spider.png')}
                 alt="Illustrated project about the arrow-shaped Micrathena spider"
               />
               <section className="project-summary" aria-label="Project summary space">
