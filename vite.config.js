@@ -12,6 +12,7 @@ export default defineConfig({
         main: 'index.html',
         portfolio: 'portfolio.html',
         resume: 'resume.html',
+        research: 'research.html',
       },
     },
   },

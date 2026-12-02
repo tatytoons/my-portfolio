@@ -5,24 +5,9 @@ const portfolioTabs = {
   Research: [
     {
       number: '01',
-      title: 'Research project one',
-      description: 'A short note about a question I explored.',
-      details: 'This research project looks more closely at a question that sparked my curiosity. It brings together background reading, observations, and the ideas that came out of the process.',
-      highlights: ['The question and why it matters', 'The research and exploration process', 'What I learned and would explore next'],
-    },
-    {
-      number: '02',
-      title: 'Research project two',
-      description: 'A little more about something I discovered.',
-      details: 'A closer look at an idea I wanted to understand better. This project follows the discovery from its first questions through the findings and reflections.',
-      highlights: ['The original idea', 'Key findings and takeaways', 'Possible next steps'],
-    },
-    {
-      number: '03',
-      title: 'Field notes',
-      description: 'Ideas and observations from along the way.',
-      details: 'A collection of observations, references, and questions gathered along the way. These notes capture the small details that often lead to bigger ideas.',
-      highlights: ['Observations and references', 'Questions worth following up', 'Ideas inspired by the process'],
+      title: 'Cosmetus: three distinct clades',
+      description: 'How morphology and UCE phylogenomics challenge a genus.',
+      href: './research.html',
     },
   ],
   Projects: [
@@ -502,17 +487,30 @@ export default function App() {
             </div>
             <div className="tab-content" id="portfolio-tab-content" role="tabpanel" aria-labelledby={`tab-${activeTab.toLowerCase()}`}>
               {portfolioTabs[activeTab].map((entry) => (
-                <button
-                  className="portfolio-entry"
-                  key={entry.number}
-                  type="button"
-                  onClick={(event) => openEntry(entry, event.currentTarget)}
-                  aria-label={`Open ${activeTab.toLowerCase()} details: ${entry.title}`}
-                >
-                  <span className="entry-number">{entry.number}</span>
-                  <span className="entry-copy"><span className="entry-title">{entry.title}</span><span className="entry-description">{entry.description}</span></span>
-                  <span className="entry-arrow" aria-hidden="true">↗</span>
-                </button>
+                entry.href ? (
+                  <a
+                    className="portfolio-entry"
+                    key={entry.number}
+                    href={entry.href}
+                    aria-label={`Read ${activeTab.toLowerCase()} details: ${entry.title}`}
+                  >
+                    <span className="entry-number">{entry.number}</span>
+                    <span className="entry-copy"><span className="entry-title">{entry.title}</span><span className="entry-description">{entry.description}</span></span>
+                    <span className="entry-arrow" aria-hidden="true">↗</span>
+                  </a>
+                ) : (
+                  <button
+                    className="portfolio-entry"
+                    key={entry.number}
+                    type="button"
+                    onClick={(event) => openEntry(entry, event.currentTarget)}
+                    aria-label={`Open ${activeTab.toLowerCase()} details: ${entry.title}`}
+                  >
+                    <span className="entry-number">{entry.number}</span>
+                    <span className="entry-copy"><span className="entry-title">{entry.title}</span><span className="entry-description">{entry.description}</span></span>
+                    <span className="entry-arrow" aria-hidden="true">↗</span>
+                  </button>
+                )
               ))}
             </div>
           </section>
