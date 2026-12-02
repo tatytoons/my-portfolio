@@ -1,0 +1,739 @@
+import { useEffect, useRef, useState } from 'react'
+import Window from './components/Window.jsx'
+
+const portfolioTabs = {
+  Research: [
+    {
+      number: '01',
+      title: 'Research project one',
+      description: 'A short note about a question I explored.',
+      details: 'This research project looks more closely at a question that sparked my curiosity. It brings together background reading, observations, and the ideas that came out of the process.',
+      highlights: ['The question and why it matters', 'The research and exploration process', 'What I learned and would explore next'],
+    },
+    {
+      number: '02',
+      title: 'Research project two',
+      description: 'A little more about something I discovered.',
+      details: 'A closer look at an idea I wanted to understand better. This project follows the discovery from its first questions through the findings and reflections.',
+      highlights: ['The original idea', 'Key findings and takeaways', 'Possible next steps'],
+    },
+    {
+      number: '03',
+      title: 'Field notes',
+      description: 'Ideas and observations from along the way.',
+      details: 'A collection of observations, references, and questions gathered along the way. These notes capture the small details that often lead to bigger ideas.',
+      highlights: ['Observations and references', 'Questions worth following up', 'Ideas inspired by the process'],
+    },
+  ],
+  Projects: [
+    {
+      number: '01',
+      title: 'Project one',
+      description: 'A creative idea brought to life.',
+      details: 'A creative idea brought to life through planning, experimentation, and a lot of small refinements. This is where the full story, process, and final result can be shared.',
+      highlights: ['The idea and goals', 'Tools, process, and experiments', 'The finished result and lessons learned'],
+    },
+    {
+      number: '02',
+      title: 'Project two',
+      description: 'A little about something I made.',
+      details: 'A closer look at something I made, including the inspiration behind it and the decisions that shaped the final piece.',
+      highlights: ['Inspiration and approach', 'The making process', 'What I would build on next'],
+    },
+    {
+      number: '03',
+      title: 'Project three',
+      description: 'An experiment I loved working on.',
+      details: 'An experiment that gave me room to try new ideas, follow unexpected directions, and learn through making.',
+      highlights: ['The experiment', 'Unexpected discoveries', 'Favorite parts of the process'],
+    },
+  ],
+  Adventures: [
+    {
+      number: '01',
+      title: 'A new place',
+      description: 'A favorite memory from the road.',
+      details: 'A little travel story about a place that stayed with me: the moments, sights, and unexpected details that made the visit special.',
+      highlights: ['Where I went and what brought me there', 'A favorite moment from the trip', 'What I brought home from the experience'],
+    },
+    {
+      number: '02',
+      title: 'A new skill',
+      description: 'Something fun I learned along the way.',
+      details: 'A personal account of learning something new, from the first attempt to the parts that finally clicked.',
+      highlights: ['Why I wanted to learn it', 'The practice and discoveries', 'What I want to try next'],
+    },
+    {
+      number: '03',
+      title: 'A little discovery',
+      description: 'Small moments that inspired me.',
+      details: 'A small discovery that turned into a memorable moment. Sometimes the smallest details are the ones that inspire the most.',
+      highlights: ['The moment I noticed it', 'Why it stuck with me', 'Where the idea led'],
+    },
+  ],
+}
+
+const creativeCategories = {
+  Animations: ['Animation still 1', 'Animation still 2', 'Animation still 3'],
+  Illustrations: ['Illustration 1', 'Illustration 2', 'Illustration 3'],
+  Collaborations: ['Collaboration 1', 'Collaboration 2', 'Collaboration 3'],
+}
+
+function getInitialTheme() {
+  try {
+    const saved = localStorage.getItem('theme')
+    if (saved === 'light' || saved === 'dark') return saved
+  } catch {
+    // storage blocked, fall through
+  }
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
+function getInitialSoundEnabled() {
+  try {
+    const saved = localStorage.getItem('button-sound')
+    if (saved === 'on' || saved === 'off') return saved === 'on'
+  } catch {
+    // storage blocked, keep button sounds enabled
+  }
+  return true
+}
+
+function getInitialNotes() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('visitor-notes') || '[]')
+    return Array.isArray(saved) ? saved : []
+  } catch {
+    return []
+  }
+}
+
+function getInitialDoodles() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('visitor-doodles') || '[]')
+    return Array.isArray(saved) ? saved : []
+  } catch {
+    return []
+  }
+}
+
+function MailIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m4 7 8 6 8-6" />
+    </svg>
+  )
+}
+
+function InstagramIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="0.75" fill="currentColor" stroke="none" />
+    </svg>
+  )
+}
+
+function MicrophoneIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="8" y="3" width="8" height="12" rx="4" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v3M9 21h6" />
+    </svg>
+  )
+}
+
+export default function App() {
+  const audioContextRef = useRef(null)
+  const nextWindowId = useRef(0)
+  const nextWindowZ = useRef(10000)
+  const [theme, setTheme] = useState(getInitialTheme)
+  const [activeTab, setActiveTab] = useState('Research')
+  const [showFaq, setShowFaq] = useState(false)
+  const [windows, setWindows] = useState([])
+  const [showEmailThanks, setShowEmailThanks] = useState(false)
+  const [soundEnabled, setSoundEnabled] = useState(getInitialSoundEnabled)
+  const [showNotes, setShowNotes] = useState(false)
+  const [notesTab, setNotesTab] = useState('write')
+  const [notes, setNotes] = useState(getInitialNotes)
+  const [doodles, setDoodles] = useState(getInitialDoodles)
+  const [noteText, setNoteText] = useState('')
+  const [noteAuthor, setNoteAuthor] = useState('')
+  const [doodleColor, setDoodleColor] = useState('#71394f')
+  const [doodleSize, setDoodleSize] = useState(4)
+  const doodleCanvasRef = useRef(null)
+  const isDrawingRef = useRef(false)
+
+  const playButtonClick = (event) => {
+    const button = event.target.closest('button')
+    if (!soundEnabled || !button || button.classList.contains('sound-toggle') || !window.AudioContext) return
+
+    const audioContext = audioContextRef.current ?? new window.AudioContext()
+    audioContextRef.current = audioContext
+    if (audioContext.state === 'suspended') void audioContext.resume()
+
+    const now = audioContext.currentTime
+    const isThemeToggle = button.classList.contains('theme-toggle')
+    if (isThemeToggle && theme === 'light') {
+      const chimeFrequencies = [880, 1320]
+      chimeFrequencies.forEach((frequency, index) => {
+        const chime = audioContext.createOscillator()
+        const volume = audioContext.createGain()
+        const start = now + index * 0.09
+
+        chime.type = 'sine'
+        chime.frequency.setValueAtTime(frequency, start)
+        volume.gain.setValueAtTime(0.0001, start)
+        volume.gain.exponentialRampToValueAtTime(0.035, start + 0.01)
+        volume.gain.exponentialRampToValueAtTime(0.0001, start + 0.55)
+        chime.connect(volume)
+        volume.connect(audioContext.destination)
+        chime.start(start)
+        chime.stop(start + 0.56)
+      })
+      return
+    }
+
+    const oscillator = audioContext.createOscillator()
+    const volume = audioContext.createGain()
+
+    oscillator.type = isThemeToggle ? 'triangle' : 'sine'
+    oscillator.frequency.setValueAtTime(isThemeToggle ? 650 : 1100, now)
+    oscillator.frequency.exponentialRampToValueAtTime(
+      isThemeToggle ? 980 : 500,
+      now + (isThemeToggle ? 0.11 : 0.035),
+    )
+    volume.gain.setValueAtTime(0.0001, now)
+    volume.gain.exponentialRampToValueAtTime(isThemeToggle ? 0.035 : 0.045, now + 0.004)
+    volume.gain.exponentialRampToValueAtTime(0.0001, now + (isThemeToggle ? 0.12 : 0.04))
+    oscillator.connect(volume)
+    volume.connect(audioContext.destination)
+    oscillator.start(now)
+    oscillator.stop(now + (isThemeToggle ? 0.12 : 0.04))
+  }
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    try {
+      localStorage.setItem('theme', theme)
+    } catch {
+      // storage blocked, ignore
+    }
+  }, [theme])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('button-sound', soundEnabled ? 'on' : 'off')
+    } catch {
+      // storage blocked, keep the preference for this visit
+    }
+  }, [soundEnabled])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('visitor-notes', JSON.stringify(notes))
+    } catch {
+      // storage blocked, keep notes for this visit
+    }
+  }, [notes])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem('visitor-doodles', JSON.stringify(doodles))
+    } catch {
+      // storage blocked, keep doodles for this visit
+    }
+  }, [doodles])
+
+  useEffect(() => {
+    if (!windows.length) return undefined
+
+    const closeOnEscape = (event) => {
+      if (event.key !== 'Escape') return
+      setWindows((current) => {
+        const topWindow = current.reduce((top, item) => item.z > top.z ? item : top)
+        return current.filter((item) => item.id !== topWindow.id)
+      })
+    }
+    window.addEventListener('keydown', closeOnEscape)
+    return () => window.removeEventListener('keydown', closeOnEscape)
+  }, [windows.length])
+
+  useEffect(() => {
+    if (!showEmailThanks) return undefined
+
+    const timeout = window.setTimeout(() => setShowEmailThanks(false), 4000)
+    return () => window.clearTimeout(timeout)
+  }, [showEmailThanks])
+
+  const openPortfolio = () => {
+    window.location.href = './portfolio.html'
+  }
+
+  const addNote = (event) => {
+    event.preventDefault()
+    const message = noteText.trim()
+    if (!message) return
+
+    setNotes((current) => [
+      ...current,
+      {
+        id: `${Date.now()}-${Math.random()}`,
+        message,
+        author: noteAuthor.trim() || 'a visitor',
+        color: current.length % 3,
+      },
+    ])
+    setNoteText('')
+    setNoteAuthor('')
+  }
+
+  const getCanvasPoint = (event) => {
+    const canvas = doodleCanvasRef.current
+    const bounds = canvas.getBoundingClientRect()
+    return {
+      x: (event.clientX - bounds.left) * (canvas.width / bounds.width),
+      y: (event.clientY - bounds.top) * (canvas.height / bounds.height),
+    }
+  }
+
+  const startDoodle = (event) => {
+    const canvas = doodleCanvasRef.current
+    const point = getCanvasPoint(event)
+    const context = canvas.getContext('2d')
+    context.beginPath()
+    context.moveTo(point.x, point.y)
+    context.strokeStyle = doodleColor
+    context.lineWidth = doodleSize
+    context.lineCap = 'round'
+    context.lineJoin = 'round'
+    isDrawingRef.current = true
+    canvas.setPointerCapture(event.pointerId)
+  }
+
+  const drawDoodle = (event) => {
+    if (!isDrawingRef.current) return
+    const point = getCanvasPoint(event)
+    const context = doodleCanvasRef.current.getContext('2d')
+    context.lineTo(point.x, point.y)
+    context.stroke()
+  }
+
+  const stopDoodle = () => {
+    isDrawingRef.current = false
+  }
+
+  const clearDoodle = () => {
+    const canvas = doodleCanvasRef.current
+    if (!canvas) return
+    canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height)
+  }
+
+  const pinDoodle = () => {
+    const canvas = doodleCanvasRef.current
+    if (!canvas) return
+    const context = canvas.getContext('2d')
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data
+    let hasDrawing = false
+    for (let index = 3; index < pixels.length; index += 4) {
+      if (pixels[index] !== 0) {
+        hasDrawing = true
+        break
+      }
+    }
+    if (!hasDrawing) return
+
+    const image = canvas.toDataURL('image/png')
+    setDoodles((current) => [
+      ...current,
+      { id: `${Date.now()}-${Math.random()}`, image, color: current.length % 3 },
+    ])
+    clearDoodle()
+  }
+
+  const openWindow = (entry, width, height, anchorElement) => {
+    const offset = (windows.length % 5) * 24
+    const shell = document.querySelector('.site-shell')
+    const shellBounds = shell?.getBoundingClientRect()
+    const anchorBounds = anchorElement?.getBoundingClientRect()
+    const shellLeft = shellBounds?.left ?? 0
+    const shellTop = shellBounds?.top ?? 0
+    const shellWidth = shellBounds?.width ?? window.innerWidth
+    const availableRight = window.innerWidth - (anchorBounds?.right ?? 0)
+    const left = anchorBounds
+      ? (availableRight >= width + 16
+        ? anchorBounds.right - shellLeft + 12
+        : anchorBounds.left - shellLeft - width - 12)
+      : (window.innerWidth - width) / 2 + offset - shellLeft
+    const top = anchorBounds
+      ? Math.max(72, anchorBounds.top - shellTop - height - 12)
+      : (window.innerHeight - height) / 2 + offset - shellTop
+    const id = `portfolio-window-${nextWindowId.current++}`
+    const z = ++nextWindowZ.current
+    const key = entry.type === 'contact'
+      ? 'contact'
+      : entry.type === 'creative'
+        ? `creative:${entry.category}`
+        : `project:${entry.category}:${entry.number}`
+
+    setWindows((current) => {
+      if (current.some((item) => item.key === key)) {
+        return current.map((item) => item.key === key ? { ...item, z } : item)
+      }
+
+      return [
+        ...current,
+        {
+          id,
+          key,
+          entry,
+          width,
+          x: Math.max(8, Math.min(left, shellWidth - 80)),
+          y: Math.max(72, top),
+          z,
+        },
+      ]
+    })
+  }
+
+  const openContact = () => {
+    setShowEmailThanks(false)
+    const width = Math.min(460, window.innerWidth - 16)
+    openWindow({ type: 'contact' }, width, 540)
+  }
+
+  const openCreativeCategory = (category, anchorElement) => {
+    const width = Math.min(640, window.innerWidth - 16)
+    openWindow({ type: 'creative', category }, width, 420, anchorElement)
+  }
+
+  const openEntry = (entry, anchorElement) => {
+    const width = Math.min(560, window.innerWidth - 16)
+    openWindow({ ...entry, category: activeTab }, width, 400, anchorElement)
+  }
+
+  return (
+    <div className="site-shell" onClickCapture={playButtonClick}>
+      <header className="site-header">
+        <a className="wordmark" href="#top" aria-label="Tatyana home">
+          <img src="/tatyana-avatar-transparent.png" alt="Tatyana Toons character" />
+          <span>Tatyana Toons</span>
+        </a>
+        <button
+          type="button"
+          className="theme-toggle"
+          onClick={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))}
+          aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} mode`}
+        >
+          {theme === 'dark' ? '☼' : '☾'}
+        </button>
+      </header>
+
+      <main className="dashboard" id="top">
+        <section className="hero-banner" aria-labelledby="hero-title">
+          <div className="hero-persona">
+            <img className="banner-persona" src="/tatyana-waving-transparent.png" alt="Tatyana waving hello" />
+          </div>
+          <div className="hero-copy">
+            <p className="eyebrow"><span /> art with purpose</p>
+            <h1 id="hero-title">Hi! I'm <em>Tatyana.</em></h1>
+            <p className="mission">
+              I'm an illustrator, animator, and storyteller who loves combining art, creativity, and environmental science to tell meaningful stories and make a positive impact
+            </p>
+            <a className="portfolio-button" href="./portfolio.html">
+              open my portfolio <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+        </section>
+
+        <section className="content-panels" aria-label="Explore my work">
+          <article className="content-panel about-panel">
+            <div className="mini-persona">
+              <img src="/about-character.png" alt="Tatyana's illustrated character" />
+            </div>
+            <div className="panel-copy">
+              <p className="eyebrow">{showFaq ? 'good to know' : 'a little introduction'}</p>
+              <h2>{showFaq ? 'faq' : 'more about me'}<span>.</span></h2>
+              {showFaq ? (
+                <div className="faq-copy">
+                  <p><strong>What do I do?</strong><br />I explore ideas and make thoughtful things.</p>
+                  <p><strong>What am I open to?</strong><br />New projects, kind people, and collaboration.</p>
+                </div>
+              ) : (
+                <p className="panel-description">
+                  I'm an ambitious and creative individual passionate about environmental conservation, wildlife, and art, driven by a desire to combine science and visual storytelling to inspire others, raise awareness, and make a meaningful impact on the world around me.
+                </p>
+              )}
+            </div>
+            <nav className="main-nav about-nav" aria-label="Main navigation">
+              <button type="button" onClick={() => setShowFaq(false)}>about</button>
+              <button type="button" onClick={() => setShowFaq(true)}>faq</button>
+              <button type="button" onClick={() => setShowNotes(true)}>leave a note</button>
+              <button type="button" onClick={openContact}>contact</button>
+            </nav>
+          </article>
+
+          <section className="content-panel portfolio-panel" aria-label="Research, projects, and adventures">
+            <div className="tab-list" role="tablist" aria-label="Portfolio categories">
+              {Object.keys(portfolioTabs).map((tab) => (
+                <button
+                  key={tab}
+                  id={`tab-${tab.toLowerCase()}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTab === tab}
+                  aria-controls="portfolio-tab-content"
+                  onClick={() => setActiveTab(tab)}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+            <div className="tab-content" id="portfolio-tab-content" role="tabpanel" aria-labelledby={`tab-${activeTab.toLowerCase()}`}>
+              {portfolioTabs[activeTab].map((entry) => (
+                <button
+                  className="portfolio-entry"
+                  key={entry.number}
+                  type="button"
+                  onClick={(event) => openEntry(entry, event.currentTarget)}
+                  aria-label={`Open ${activeTab.toLowerCase()} details: ${entry.title}`}
+                >
+                  <span className="entry-number">{entry.number}</span>
+                  <span className="entry-copy"><span className="entry-title">{entry.title}</span><span className="entry-description">{entry.description}</span></span>
+                  <span className="entry-arrow" aria-hidden="true">↗</span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          <section className="content-panel creative-panel" aria-labelledby="creative-title">
+            <p className="eyebrow">things i love to make</p>
+            <h2 id="creative-title">creative work<span>.</span></h2>
+            <div className="creative-list">
+              {Object.keys(creativeCategories).map((category, index) => (
+                <button
+                  className="creative-entry"
+                  key={category}
+                  type="button"
+                  onClick={(event) => openCreativeCategory(category, event.currentTarget)}
+                >
+                  <span className="creative-icon" aria-hidden="true">{['✳', '✿', '♡'][index]}</span>
+                  <span>{category}</span>
+                  <span className="entry-arrow" aria-hidden="true">↗</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        </section>
+      </main>
+
+      <footer className="site-footer">
+        <div className="site-footer-content">
+          <a className="footer-brand" href="#top">Tatyana Toons</a>
+          <div className="footer-social-links">
+            <button
+              className="sound-toggle"
+              type="button"
+              onClick={() => setSoundEnabled((current) => !current)}
+              aria-label={`${soundEnabled ? 'Turn off' : 'Turn on'} button sounds`}
+              aria-pressed={soundEnabled}
+              title={`${soundEnabled ? 'Turn off' : 'Turn on'} button sounds`}
+            >
+              <MicrophoneIcon />
+              <span className="sound-toggle-status" aria-hidden="true">{soundEnabled ? 'on' : 'off'}</span>
+            </button>
+            <span className="instagram-icon" role="img" aria-label="Instagram">
+              <InstagramIcon />
+            </span>
+            <button className="mail-link" type="button" onClick={openContact} aria-label="Open contact details">
+              <MailIcon />
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      {showNotes && (
+        <div className="notes-backdrop" role="presentation" onClick={(event) => {
+          if (event.target === event.currentTarget) setShowNotes(false)
+        }}>
+          <section className="notes-board" role="dialog" aria-modal="true" aria-labelledby="notes-title">
+            <header className="notes-board-header">
+              <div>
+                <p className="eyebrow">a little space to share</p>
+                <h2 id="notes-title">leave a note<span>.</span></h2>
+              </div>
+              <button type="button" className="notes-close" onClick={() => setShowNotes(false)} aria-label="Close notes">×</button>
+            </header>
+            <div className="notes-tabs" role="tablist" aria-label="Leave a note or doodle">
+              <button type="button" role="tab" aria-selected={notesTab === 'write'} className={notesTab === 'write' ? 'is-active' : ''} onClick={() => setNotesTab('write')}>write a note</button>
+              <button type="button" role="tab" aria-selected={notesTab === 'draw'} className={notesTab === 'draw' ? 'is-active' : ''} onClick={() => setNotesTab('draw')}>draw a doodle</button>
+            </div>
+            {notesTab === 'write' ? (
+              <form className="note-form" onSubmit={addNote}>
+                <label htmlFor="note-message">Your note or doodle</label>
+                <textarea
+                  id="note-message"
+                  value={noteText}
+                  onChange={(event) => setNoteText(event.target.value)}
+                  placeholder="Write something sweet... or add a little ☆ doodle!"
+                  maxLength={240}
+                  required
+                />
+                <div className="note-form-footer">
+                  <input
+                    type="text"
+                    value={noteAuthor}
+                    onChange={(event) => setNoteAuthor(event.target.value)}
+                    placeholder="your name (optional)"
+                    maxLength={40}
+                    aria-label="Your name (optional)"
+                  />
+                  <button type="submit" className="note-submit">pin it!</button>
+                </div>
+              </form>
+            ) : (
+              <div className="doodle-panel">
+                <p className="doodle-help">Draw something tiny, silly, or sweet!</p>
+                <canvas
+                  ref={doodleCanvasRef}
+                  className="doodle-canvas"
+                  width="600"
+                  height="300"
+                  onPointerDown={startDoodle}
+                  onPointerMove={drawDoodle}
+                  onPointerUp={stopDoodle}
+                  onPointerCancel={stopDoodle}
+                  aria-label="Drawing area"
+                />
+                <div className="doodle-controls">
+                  <label>color <input type="color" value={doodleColor} onChange={(event) => setDoodleColor(event.target.value)} /></label>
+                  <label>brush <input type="range" min="2" max="14" value={doodleSize} onChange={(event) => setDoodleSize(Number(event.target.value))} /></label>
+                  <button type="button" onClick={clearDoodle}>clear</button>
+                  <button type="button" className="note-submit" onClick={pinDoodle}>pin doodle!</button>
+                </div>
+              </div>
+            )}
+            <div className="notes-list" aria-live="polite">
+              {notes.length ? notes.map((note) => (
+                <article className={`sticky-note sticky-note-${note.color}`} key={note.id}>
+                  <p>{note.message}</p>
+                  <span>— {note.author}</span>
+                </article>
+              )) : null}
+              {doodles.map((doodle) => (
+                <article className={`sticky-note sticky-note-${doodle.color}`} key={doodle.id}>
+                  <img className="sticky-doodle" src={doodle.image} alt="Visitor doodle" />
+                </article>
+              ))}
+              {!notes.length && !doodles.length ? (
+                <p className="notes-empty">Be the first to leave a little kindness here!</p>
+              ) : null}
+            </div>
+          </section>
+        </div>
+      )}
+
+      {windows.map((popup) => {
+        const selectedEntry = popup.entry
+        return (
+          <Window
+            key={popup.id}
+            win={popup}
+            title={selectedEntry.type === 'contact'
+              ? 'contact'
+              : selectedEntry.type === 'creative'
+                ? selectedEntry.category
+                : `${selectedEntry.category.toLowerCase()} — ${selectedEntry.title}`}
+            width={popup.width}
+            onClose={(id) => setWindows((current) => current.filter((item) => item.id !== id))}
+            onFocus={(id) => {
+              const z = ++nextWindowZ.current
+              setWindows((current) => current.map((item) => item.id === id ? { ...item, z } : item))
+            }}
+            onMove={(id, x, y) => {
+              setWindows((current) => current.map((item) => item.id === id ? { ...item, x, y } : item))
+            }}
+          >
+          {selectedEntry.type === 'contact' ? (
+            <div className="contact-window-content">
+              <p className="detail-lead">I'd love to hear from you!</p>
+              <dl className="contact-details">
+                <div>
+                  <dt>Email</dt>
+                  <dd>tatyanatoons@gmail.com</dd>
+                </div>
+              </dl>
+              <a
+                className="contact-email-button"
+                href="mailto:tatyanatoons@gmail.com?subject=Hello%20Tatyana"
+                onClick={() => setShowEmailThanks(true)}
+              >
+                Send me an email
+              </a>
+              <h3>Open to</h3>
+              <p>Illustration, animation, storytelling, and creative collaborations.</p>
+              <img className="contact-illustration" src="/tatyana-contact.png" alt="Tatyana holding an envelope" />
+            </div>
+          ) : selectedEntry.type === 'creative' ? (
+            <div className="artwork-gallery">
+              <p className="detail-lead">A little gallery for my {selectedEntry.category.toLowerCase()}.</p>
+              <div className="artwork-grid">
+                {creativeCategories[selectedEntry.category].map((label, index) => (
+                  <div className="artwork-placeholder" key={label}>
+                    {selectedEntry.category === 'Animations' ? (
+                      <video
+                        className="artwork-image"
+                        src={`/animation-artwork${index === 0 ? '' : `-${index + 1}`}.mp4`}
+                        aria-label="Animated character artwork"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        controls
+                      />
+                    ) : (
+                      <>
+                        <span className="artwork-placeholder-icon" aria-hidden="true">{['✳', '✿', '♡'][index]}</span>
+                        <span className="artwork-placeholder-label">{label}</span>
+                        <span className="artwork-placeholder-note">Artwork placeholder</span>
+                      </>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : selectedEntry.category === 'Projects' && selectedEntry.number === '01' ? (
+            <div className="project-detail">
+              <img
+                className="project-detail-image"
+                src="/project-one-spider.png"
+                alt="Illustrated project about the arrow-shaped Micrathena spider"
+              />
+              <section className="project-summary" aria-label="Project summary space">
+                <h3>Summary</h3>
+                <div className="project-summary-space" aria-hidden="true" />
+              </section>
+            </div>
+          ) : (
+            <>
+              <p className="detail-lead">{selectedEntry.description}</p>
+              <p>{selectedEntry.details}</p>
+              <h3>{selectedEntry.category === 'Adventures' ? 'A few highlights' : 'Inside this project'}</h3>
+              <ul>
+                {selectedEntry.highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
+              </ul>
+            </>
+          )}
+          </Window>
+        )
+      })}
+      {showEmailThanks && (
+        <div className="email-thanks-toast" role="status">
+          Thanks for reaching out!
+        </div>
+      )}
+    </div>
+  )
+}
