@@ -79,7 +79,7 @@ const creativeCategories = {
   Collaborations: ['Collaboration 1', 'Collaboration 2', 'Collaboration 3'],
 }
 
-const publicAsset = (filename) => `${import.meta.env.BASE_URL}${filename}`
+const publicAsset = (filename) => new URL(`${import.meta.env.BASE_URL}${filename}`, document.baseURI).href
 
 function getInitialTheme() {
   try {
