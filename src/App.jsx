@@ -13,24 +13,15 @@ const portfolioTabs = {
   Projects: [
     {
       number: '01',
-      title: 'Project one',
-      description: 'A creative idea brought to life.',
-      details: 'A creative idea brought to life through planning, experimentation, and a lot of small refinements. This is where the full story, process, and final result can be shared.',
-      highlights: ['The idea and goals', 'Tools, process, and experiments', 'The finished result and lessons learned'],
+      title: 'The Arrow-Shaped Micrathena',
+      description: 'An illustrated field guide to a tropical forest spider.',
+      details: 'An illustrated introduction to the arrow-shaped Micrathena and its tropical forest habitat.',
     },
     {
       number: '02',
-      title: 'Project two',
-      description: 'A little about something I made.',
-      details: 'A closer look at something I made, including the inspiration behind it and the decisions that shaped the final piece.',
-      highlights: ['Inspiration and approach', 'The making process', 'What I would build on next'],
-    },
-    {
-      number: '03',
-      title: 'Project three',
-      description: 'An experiment I loved working on.',
-      details: 'An experiment that gave me room to try new ideas, follow unexpected directions, and learn through making.',
-      highlights: ['The experiment', 'Unexpected discoveries', 'Favorite parts of the process'],
+      title: 'Animation & motion studies',
+      description: 'Watch four character and mixed-media animations.',
+      type: 'animation-gallery',
     },
   ],
   Adventures: [
@@ -708,6 +699,36 @@ export default function App() {
                       </>
                     )}
                   </div>
+                ))}
+              </div>
+            </div>
+          ) : selectedEntry.type === 'animation-gallery' ? (
+            <div className="artwork-gallery">
+              <p className="detail-lead">A selection of my character animation and mixed-media work.</p>
+              <div className="artwork-grid animation-project-grid">
+                {[
+                  { title: 'Character animation 1', src: 'animation-artwork.mp4' },
+                  { title: 'Character animation 2', src: 'animation-artwork-2.mp4' },
+                  { title: 'Character animation 3', src: 'animation-artwork-3.mp4' },
+                  {
+                    title: 'Mixed-Media Animation Study',
+                    src: 'mixed-media-animation.mp4',
+                    poster: 'mixed-media-animation-poster.jpg',
+                  },
+                ].map((video) => (
+                  <article className="animation-project-card" key={video.src}>
+                    <video
+                      className="artwork-image"
+                      src={publicAsset(video.src)}
+                      poster={video.poster ? publicAsset(video.poster) : undefined}
+                      aria-label={video.title}
+                      controls
+                      muted
+                      playsInline
+                      preload={video.poster ? 'none' : 'metadata'}
+                    />
+                    <h3>{video.title}</h3>
+                  </article>
                 ))}
               </div>
             </div>

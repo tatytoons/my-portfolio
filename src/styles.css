@@ -1047,6 +1047,36 @@ a:focus-visible {
   border-radius: 2px;
 }
 
+.animation-project-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.animation-project-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--accent-soft);
+}
+
+.animation-project-card .artwork-image {
+  display: block;
+  width: 100%;
+  height: 190px;
+  min-height: 0;
+  object-fit: contain;
+  background: var(--bg);
+}
+
+.animation-project-card h3 {
+  margin: 0;
+  padding: 8px 10px;
+  color: var(--ink);
+  font-size: 0.78rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 .contact-window-content .detail-lead {
   margin-bottom: 1.1rem;
 }
@@ -1576,6 +1606,14 @@ a:focus-visible {
   .artwork-grid {
     grid-template-columns: 1fr;
     gap: 8px;
+  }
+
+  .animation-project-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .animation-project-card .artwork-image {
+    height: 220px;
   }
 
   .artwork-placeholder {

@@ -9,32 +9,6 @@ const portfolioArt = [
     description: 'An illustrated introduction to the arrow-shaped Micrathena and its tropical forest habitat.',
   },
   {
-    title: 'Animation one',
-    type: 'video',
-    src: './animation-artwork.mp4',
-    description: 'A character animation.',
-  },
-  {
-    title: 'Animation two',
-    type: 'video',
-    src: './animation-artwork-2.mp4',
-    description: 'A character animation.',
-  },
-  {
-    title: 'Animation three',
-    type: 'video',
-    src: './animation-artwork-3.mp4',
-    description: 'A character animation.',
-  },
-  {
-    title: 'Mixed-Media Animation Study',
-    type: 'video',
-    src: './mixed-media-animation.mp4',
-    poster: './mixed-media-animation-poster.jpg',
-    autoPlay: false,
-    description: 'A mixed-media animation pairing hand-drawn characters with live-action footage.',
-  },
-  {
     title: 'Connecting YOU to the ZOO',
     type: 'pdf',
     src: './connecting-you-to-the-zoo-campaign-cover.jpg',
@@ -77,7 +51,7 @@ export default function PortfolioPage() {
       <section className="portfolio-page-intro" aria-labelledby="portfolio-page-title">
         <p className="eyebrow"><span /> art, stories &amp; little discoveries</p>
         <h1 id="portfolio-page-title">My portfolio<span>.</span></h1>
-        <p>Take a look through my work. Scroll sideways or use the arrows to explore.</p>
+        <p>Explore my illustration and design work. My animations are in the Projects tab on the homepage.</p>
       </section>
 
       <section className="portfolio-carousel-section" aria-label="Portfolio artwork">
@@ -92,19 +66,7 @@ export default function PortfolioPage() {
           {portfolioArt.map((art) => (
             <article className="portfolio-art-card" key={art.src}>
               <div className="portfolio-art-image">
-                {art.type === 'video' ? (
-                  <video
-                    src={art.src}
-                    poster={art.poster}
-                    autoPlay={art.autoPlay ?? true}
-                    loop={art.autoPlay ?? true}
-                    muted
-                    playsInline
-                    controls
-                    preload={art.autoPlay ? 'none' : 'metadata'}
-                    aria-label={art.title}
-                  />
-                ) : art.type === 'pdf' ? (
+                {art.type === 'pdf' ? (
                   <a
                     className="portfolio-pdf-preview"
                     href={art.pdf}
