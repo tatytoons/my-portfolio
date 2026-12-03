@@ -233,20 +233,20 @@ export default function ResearchPage() {
         </div>
         <figure className="research-poster">
           <a
-            href={publicAsset('research/cosmetus-research-poster.png')}
+            href={publicAsset('research/cosmetus-research-poster.jpg')}
             target="_blank"
             rel="noreferrer"
             aria-label="Open the full-size Cosmetus research poster in a new tab"
           >
             <img
-              src={publicAsset('research/cosmetus-research-poster.png')}
+              src={publicAsset('research/cosmetus-research-poster.jpg')}
               alt="Research poster titled “Morphological and Phylogenomic Analysis of the Genus Cosmetus (Opiliones: Cosmetidae) Reveals a Non-Monophyletic Group,” by Tatyana Figuereo and Daniel N. Proud."
               loading="lazy"
             />
           </a>
           <figcaption>
             <span>Moravian University · Tatyana Figuereo &amp; Daniel N. Proud</span>
-            <a href={publicAsset('research/cosmetus-research-poster.png')} download>
+            <a href={publicAsset('research/cosmetus-research-poster.jpg')} download>
               Download poster <span aria-hidden="true">↓</span>
             </a>
           </figcaption>
