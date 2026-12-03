@@ -59,7 +59,28 @@ const portfolioTabs = {
 
 const creativeCategories = {
   Animations: ['Animation still 1', 'Animation still 2', 'Animation still 3'],
-  Illustrations: ['Illustration 1', 'Illustration 2', 'Illustration 3'],
+  Illustrations: [
+    {
+      label: 'Sonic and Tails · Green Hill',
+      src: 'illustrations/sonic-green-hill.jpg',
+      alt: 'Hand-drawn Sonic and Tails artwork in a colorful Green Hill landscape.',
+    },
+    {
+      label: 'Sonic · Pixel Art Study',
+      src: 'illustrations/sonic-pixel-art.jpg',
+      alt: 'Black-and-white pixel-art-style Sonic scene with a city skyline and game-inspired landscape.',
+    },
+    {
+      label: 'Sonic and Tails · Character Study',
+      src: 'illustrations/sonic-tails-study.jpg',
+      alt: 'Yellow-toned hand-drawn character study of Sonic and Tails.',
+    },
+    {
+      label: 'Pikachu · Paper Collage',
+      src: 'illustrations/pikachu-collage.jpg',
+      alt: 'Colorful paper-collage artwork of Pikachu surrounded by lightning and bright shapes.',
+    },
+  ],
   Collaborations: ['Collaboration 1', 'Collaboration 2', 'Collaboration 3'],
 }
 
@@ -686,27 +707,34 @@ export default function App() {
             <div className="artwork-gallery">
               <p className="detail-lead">A little gallery for my {selectedEntry.category.toLowerCase()}.</p>
               <div className="artwork-grid">
-                {creativeCategories[selectedEntry.category].map((label, index) => (
-                  <div className="artwork-placeholder" key={label}>
-                    {selectedEntry.category === 'Animations' ? (
-                      <video
-                        className="artwork-image"
-                        src={publicAsset(`animation-artwork${index === 0 ? '' : `-${index + 1}`}.mp4`)}
-                        aria-label="Animated character artwork"
-                        autoPlay
-                        loop
-                        muted
-                        playsInline
-                        controls
-                      />
-                    ) : (
-                      <>
-                        <span className="artwork-placeholder-icon" aria-hidden="true">{['✳', '✿', '♡'][index]}</span>
-                        <span className="artwork-placeholder-label">{label}</span>
-                        <span className="artwork-placeholder-note">Artwork placeholder</span>
-                      </>
-                    )}
-                  </div>
+                {creativeCategories[selectedEntry.category].map((entry, index) => (
+                  selectedEntry.category === 'Illustrations' ? (
+                    <figure className="artwork-placeholder illustration-card" key={entry.src}>
+                      <img className="artwork-image" src={publicAsset(entry.src)} alt={entry.alt} loading="lazy" />
+                      <figcaption className="artwork-placeholder-label">{entry.label}</figcaption>
+                    </figure>
+                  ) : (
+                    <div className="artwork-placeholder" key={entry}>
+                      {selectedEntry.category === 'Animations' ? (
+                        <video
+                          className="artwork-image"
+                          src={publicAsset(`animation-artwork${index === 0 ? '' : `-${index + 1}`}.mp4`)}
+                          aria-label="Animated character artwork"
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          controls
+                        />
+                      ) : (
+                        <>
+                          <span className="artwork-placeholder-icon" aria-hidden="true">{['✳', '✿', '♡'][index]}</span>
+                          <span className="artwork-placeholder-label">{entry}</span>
+                          <span className="artwork-placeholder-note">Artwork placeholder</span>
+                        </>
+                      )}
+                    </div>
+                  )
                 ))}
               </div>
             </div>

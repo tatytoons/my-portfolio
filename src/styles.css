@@ -1254,6 +1254,25 @@ a:focus-visible {
   object-fit: contain;
 }
 
+.illustration-card {
+  justify-content: flex-start;
+  margin: 0;
+  padding: 8px;
+  border-style: solid;
+  gap: 0;
+}
+
+.illustration-card .artwork-image {
+  height: 220px;
+  min-height: 0;
+  background: var(--paper);
+}
+
+.illustration-card .artwork-placeholder-label {
+  width: 100%;
+  padding: 9px 4px 2px;
+}
+
 .artwork-placeholder-icon {
   display: grid;
   width: 42px;
