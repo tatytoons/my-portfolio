@@ -82,11 +82,18 @@ export default function CostaRicaPage() {
           </ul>
         </div>
         <figure className="research-intro-photo">
-          <img
-            src={publicAsset('costa-rica/field-sampling.jpg')}
-            alt="Researchers searching the forest floor during fieldwork in Costa Rica."
-            loading="eager"
-          />
+          <a
+            href={publicAsset('costa-rica/field-sampling.jpg')}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Open full-size photo: Field searching in Costa Rica"
+          >
+            <img
+              src={publicAsset('costa-rica/field-sampling.jpg')}
+              alt="Researchers searching the forest floor during fieldwork in Costa Rica."
+              loading="eager"
+            />
+          </a>
           <figcaption>Field searching in Costa Rica</figcaption>
         </figure>
       </section>
@@ -166,7 +173,14 @@ export default function CostaRicaPage() {
         <div className="research-gallery">
           {fieldPhotos.map((photo) => (
             <figure className={`research-photo-card ${photo.className ?? ''}`} key={photo.src}>
-              <img src={publicAsset(photo.src)} alt={photo.alt} loading="lazy" />
+              <a
+                href={publicAsset(photo.src)}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Open full-size photo: ${photo.caption}`}
+              >
+                <img src={publicAsset(photo.src)} alt={photo.alt} loading="lazy" />
+              </a>
               <figcaption>{photo.caption}</figcaption>
             </figure>
           ))}

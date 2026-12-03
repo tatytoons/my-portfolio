@@ -261,7 +261,14 @@ export default function ResearchPage() {
         <div className="research-gallery">
           {photographs.map((photo) => (
             <figure className={`research-photo-card ${photo.className ?? ''}`} key={photo.src}>
-              <img src={publicAsset(photo.src)} alt={photo.alt} loading="lazy" />
+              <a
+                href={publicAsset(photo.src)}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`Open full-size photo: ${photo.caption}`}
+              >
+                <img src={publicAsset(photo.src)} alt={photo.alt} loading="lazy" />
+              </a>
               <figcaption>{photo.caption}</figcaption>
             </figure>
           ))}
