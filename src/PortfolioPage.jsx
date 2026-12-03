@@ -16,6 +16,20 @@ const portfolioArt = [
     alt: 'Illustrated tri-fold campaign brochure connecting people to the zoo',
     description: 'A graphic design campaign brochure promoting care for displaced wild and exotic animals.',
   },
+  {
+    title: 'Original Character Illustration',
+    type: 'image',
+    src: './portfolio-slides/character-design.jpg',
+    alt: 'Colorful character illustration of a young woman with curly hair and a backpack, surrounded by playful flower-like shapes.',
+    description: 'A character concept surrounded by bright colors, expressive shapes, and personal details.',
+  },
+  {
+    title: 'Ink & Pattern Study',
+    type: 'image',
+    src: './portfolio-slides/ink-pattern-study.jpg',
+    alt: 'Black-and-white ink artwork combining organic tentacle forms, web-like curves, geometric patterns, and eye motifs.',
+    description: 'An intricate ink drawing built from organic forms, repeated patterns, and bold contrast.',
+  },
 ]
 
 export default function PortfolioPage() {
