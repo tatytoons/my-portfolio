@@ -2621,6 +2621,63 @@ a:focus-visible {
   color: color-mix(in srgb, var(--blue-ink) 82%, transparent);
 }
 
+.research-poster-section {
+  width: min(1120px, 100%);
+  margin: clamp(76px, 11vh, 116px) auto 0;
+}
+
+.research-poster {
+  margin: 0;
+  padding: clamp(10px, 2vw, 18px);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 86%, var(--blue));
+  box-shadow: var(--shadow);
+}
+
+.research-poster > a:first-child {
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.research-poster img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: transform 200ms ease;
+}
+
+.research-poster > a:first-child:hover img {
+  transform: scale(1.01);
+}
+
+.research-poster figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 2px 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.research-poster figcaption a {
+  display: inline-flex;
+  min-height: 38px;
+  align-items: center;
+  gap: 10px;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.research-poster figcaption a:hover {
+  transform: translateY(-2px);
+}
+
 .research-gallery-section {
   margin-top: clamp(76px, 11vh, 116px);
 }
