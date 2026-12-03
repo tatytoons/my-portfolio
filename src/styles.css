@@ -2780,6 +2780,46 @@ a:focus-visible {
   line-height: 1.65;
 }
 
+.costa-rica-field-kit {
+  display: grid;
+  width: min(1120px, 100%);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: clamp(56px, 8vh, 84px) auto 0;
+}
+
+.costa-rica-field-kit article {
+  padding: clamp(18px, 3vw, 28px);
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--paper) 90%, var(--blue));
+}
+
+.costa-rica-field-kit article > span {
+  color: var(--accent);
+  font-size: 0.78rem;
+}
+
+.costa-rica-field-kit h2 {
+  margin: 12px 0 0;
+  font-size: 1.45rem;
+  font-weight: 400;
+}
+
+.costa-rica-field-kit p {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+
+.costa-rica-reflection {
+  margin-top: clamp(68px, 10vh, 104px);
+}
+
+.costa-rica-takeaway {
+  margin-bottom: 20px;
+}
+
 @media (max-width: 760px) {
   .research-page {
     padding-right: 20px;
@@ -2821,6 +2861,10 @@ a:focus-visible {
   .research-gallery {
     grid-auto-rows: 180px;
   }
+
+  .costa-rica-field-kit {
+    gap: 10px;
+  }
 }
 
 @media (max-width: 520px) {
@@ -2855,6 +2899,10 @@ a:focus-visible {
   .research-contribution {
     grid-template-columns: 1fr;
     gap: 14px;
+  }
+
+  .costa-rica-field-kit {
+    grid-template-columns: 1fr;
   }
 
   .research-result {

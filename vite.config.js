@@ -13,6 +13,7 @@ export default defineConfig({
         portfolio: 'portfolio.html',
         resume: 'resume.html',
         research: 'research.html',
+        costaRica: 'costa-rica.html',
       },
     },
   },

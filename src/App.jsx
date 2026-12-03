@@ -47,6 +47,14 @@ const portfolioTabs = {
       highlights: ['The moment I noticed it', 'Why it stuck with me', 'Where the idea led'],
     },
   ],
+  'Costa Rica': [
+    {
+      number: '01',
+      title: 'Field notes from Costa Rica',
+      description: 'Finding Cosmetus and documenting biodiversity.',
+      href: './costa-rica.html',
+    },
+  ],
 }
 
 const creativeCategories = {
@@ -460,7 +468,7 @@ export default function App() {
             </nav>
           </article>
 
-          <section className="content-panel portfolio-panel" aria-label="Research, projects, and adventures">
+          <section className="content-panel portfolio-panel" aria-label="Research, projects, adventures, and Costa Rica">
             <div className="tab-list" role="tablist" aria-label="Portfolio categories">
               {Object.keys(portfolioTabs).map((tab) => (
                 <button
