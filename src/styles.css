@@ -1970,14 +1970,6 @@ a:focus-visible {
   font-style: normal;
 }
 
-.field-notes-summary {
-  max-width: 650px;
-  margin: 24px 0 0;
-  color: var(--muted);
-  font-size: clamp(1rem, 1.5vw, 1.2rem);
-  line-height: 1.65;
-}
-
 .field-notes-actions {
   display: flex;
   flex-wrap: wrap;

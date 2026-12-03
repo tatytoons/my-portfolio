@@ -83,11 +83,6 @@ export default function ResumePage() {
         <div>
           <p className="eyebrow"><span aria-hidden="true">✳</span> a living field journal</p>
           <h1 id="field-notes-title">Where science meets <em>story.</em></h1>
-          <p className="field-notes-summary">
-            I’m Tatyana Figuereo, an environmental science student and visual storyteller.
-            I bring research, illustration, and animation together to make meaningful
-            connections with wildlife and the environment.
-          </p>
           <div className="field-notes-actions">
             <a className="resume-download-link" href="./tatyana-field-notes-resume.pdf" download>
               Download one-page résumé <span aria-hidden="true">↓</span>
