@@ -45,6 +45,64 @@
   box-sizing: border-box;
 }
 
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-old(root) {
+  animation: page-transition-out 180ms ease both;
+}
+
+::view-transition-new(root) {
+  animation: page-transition-in 300ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+@keyframes page-transition-out {
+  to {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes page-transition-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@keyframes tab-content-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.motion-reveal {
+  opacity: 0;
+  transform: translate3d(0, 20px, 0) scale(0.99);
+  transition:
+    opacity 520ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms),
+    transform 520ms cubic-bezier(0.2, 0.7, 0.2, 1) var(--reveal-delay, 0ms);
+}
+
+.motion-reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+button:not(:disabled) {
+  transition: scale 160ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+button:not(:disabled):active {
+  scale: 0.96;
+}
+
 html,
 body,
 #root {
@@ -780,13 +838,10 @@ a:focus-visible {
   color: var(--muted);
   cursor: pointer;
   font-size: clamp(0.72rem, 1.1vw, 0.92rem);
+  transition: color 180ms ease;
 }
 
-.tab-list button[aria-selected='true'] {
-  color: var(--post-blue);
-}
-
-.tab-list button[aria-selected='true']::after {
+.tab-list button::after {
   position: absolute;
   right: 0;
   bottom: -1px;
@@ -794,6 +849,16 @@ a:focus-visible {
   height: 2px;
   background: var(--post-blue);
   content: '';
+  transform: scaleX(0);
+  transition: transform 220ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.tab-list button[aria-selected='true'] {
+  color: var(--post-blue);
+}
+
+.tab-list button[aria-selected='true']::after {
+  transform: scaleX(1);
 }
 
 .tab-content {
@@ -802,6 +867,7 @@ a:focus-visible {
   flex: 1;
   flex-direction: column;
   justify-content: space-around;
+  animation: tab-content-arrive 260ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 
 .portfolio-entry {
@@ -1198,6 +1264,14 @@ a:focus-visible {
 
 .creative-entry:hover {
   color: var(--accent);
+}
+
+.creative-icon {
+  transition: transform 180ms cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+
+.creative-entry:hover .creative-icon {
+  transform: rotate(-8deg) scale(1.08);
 }
 
 .creative-icon {
@@ -1884,6 +1958,17 @@ a:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .window {
     animation: none;
+  }
+
+  .motion-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
   }
 
   *,

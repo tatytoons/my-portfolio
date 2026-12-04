@@ -505,7 +505,13 @@ export default function App() {
                 </button>
               ))}
             </div>
-            <div className="tab-content" id="portfolio-tab-content" role="tabpanel" aria-labelledby={`tab-${activeTab.toLowerCase()}`}>
+            <div
+              className="tab-content"
+              id="portfolio-tab-content"
+              role="tabpanel"
+              aria-labelledby={`tab-${activeTab.toLowerCase()}`}
+              key={activeTab}
+            >
               {portfolioTabs[activeTab].map((entry) => (
                 entry.href ? (
                   <a
