@@ -25,7 +25,7 @@ const milestones = [
     ],
   },
   {
-    date: '2024 — now',
+    date: '2024 to present',
     kind: 'The studio',
     title: 'Portfolio projects',
     details: [
@@ -152,7 +152,7 @@ export default function ResumePage() {
         <h2 id="purpose-title">A little science. A little art. A lot of care.</h2>
         <p>
           My goal is to use science, art, and storytelling to raise awareness about
-          wildlife and the environment—and help inspire a more sustainable future.
+          wildlife and the environment, and help inspire a more sustainable future.
         </p>
       </section>
 

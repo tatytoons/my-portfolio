@@ -18,7 +18,7 @@ const clades = [
   {
     number: '03',
     title: 'A divided form',
-    description: 'A longer spine with a visible division—possibly two fused or closely associated structures. Limited sampling leaves its consistency uncertain.',
+    description: 'A longer spine with a visible division, possibly two fused or closely associated structures. Limited sampling leaves its consistency uncertain.',
     sketch: 'divided',
   },
 ]
@@ -130,8 +130,8 @@ export default function ResearchPage() {
             In the UCE phylogeny, sampled species assigned to <i>Cosmetus</i> did not
             cluster as one monophyletic group. Instead, they appeared in three separate
             clades. Because a similar dorsal spine occurs across these distinct
-            lineages, the trait is consistent with convergent evolution—not proof that
-            all of these species belong to one genus.
+            lineages. This pattern is consistent with convergent evolution, rather than
+            proving that all of these species belong to one genus.
           </p>
           <p>
             The clades may represent undescribed genera, but they remain unnamed and
@@ -214,9 +214,10 @@ export default function ResearchPage() {
           <h2 id="mentor-title">Learning in Dr. Daniel Proud’s lab.</h2>
           <p>
             Dr. Proud leads the “Opilihomies” biology research lab, which studies
-            Opiliones—harvestmen, a group of arachnids—with a focus on morphology and
-            genetics. Working under his mentorship gave me the opportunity to explore
-            how anatomical traits and molecular relationships can be brought together
+            Opiliones, a group of arachnids known as harvestmen, with a focus on
+            morphology and genetics. Working under his mentorship gave me the
+            opportunity to explore how anatomical traits and molecular relationships
+            can be brought together
             to investigate biodiversity and classification.
           </p>
         </div>

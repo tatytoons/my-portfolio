@@ -652,7 +652,7 @@ export default function App() {
               {notes.length ? notes.map((note) => (
                 <article className={`sticky-note sticky-note-${note.color}`} key={note.id}>
                   <p>{note.message}</p>
-                  <span>— {note.author}</span>
+                  <span>By {note.author}</span>
                 </article>
               )) : null}
               {doodles.map((doodle) => (
@@ -678,7 +678,7 @@ export default function App() {
               ? 'contact'
               : selectedEntry.type === 'creative'
                 ? selectedEntry.category
-                : `${selectedEntry.category.toLowerCase()} — ${selectedEntry.title}`}
+                : `${selectedEntry.category.toLowerCase()}: ${selectedEntry.title}`}
             width={popup.width}
             onClose={(id) => setWindows((current) => current.filter((item) => item.id !== id))}
             onFocus={(id) => {

@@ -193,7 +193,7 @@ export default function CostaRicaPage() {
         <p>
           Studying <i>Cosmetus</i> before the trip gave me questions to carry into the
           forest. Finding and collecting specimens, observing other wildlife, and
-          documenting what I saw made the research more concrete—and reinforced why
+          documenting what I saw made the research more concrete and reinforced why
           biodiversity and the habitats that support it matter.
         </p>
         <a className="resume-download-link" href="./research.html">Read the Cosmetus research <span aria-hidden="true">↗</span></a>
