@@ -72,10 +72,10 @@ export default function ResumePage() {
   return (
     <main className="resume-page">
       <header className="portfolio-page-header resume-page-header">
-        <a className="portfolio-home-link" href="./index.html">← Back to home</a>
+        <a className="portfolio-home-link" href="./index.html">←︎ Back to home</a>
         <span>Field notes · Tatyana Figuereo</span>
         <a className="resume-download-link" href="./tatyana-field-notes-resume.pdf" download>
-          Download résumé <span aria-hidden="true">↓</span>
+          Download résumé <span aria-hidden="true">↓︎</span>
         </a>
       </header>
 
@@ -85,9 +85,9 @@ export default function ResumePage() {
           <h1 id="field-notes-title">Where science meets <em>story.</em></h1>
           <div className="field-notes-actions">
             <a className="resume-download-link" href="./tatyana-field-notes-resume.pdf" download>
-              Download one-page résumé <span aria-hidden="true">↓</span>
+              Download one-page résumé <span aria-hidden="true">↓︎</span>
             </a>
-            <a className="resume-text-link" href="#journey">Follow the trail <span aria-hidden="true">↓</span></a>
+            <a className="resume-text-link" href="#journey">Follow the trail <span aria-hidden="true">↓︎</span></a>
           </div>
         </div>
         <figure className="field-notes-illustration">
@@ -162,10 +162,10 @@ export default function ResumePage() {
           <p className="eyebrow">follow up or say hello</p>
           <h2>Let’s make something meaningful.</h2>
           <a href="mailto:tatyanafiguereo@gmail.com">tatyanafiguereo@gmail.com</a>
-          <a href="https://www.linkedin.com/in/tatyanafiguereo" target="_blank" rel="noreferrer">LinkedIn ↗</a>
+          <a href="https://www.linkedin.com/in/tatyanafiguereo" target="_blank" rel="noreferrer">LinkedIn ↗︎</a>
         </div>
         <a className="resume-download-link" href="./tatyana-field-notes-resume.pdf" download>
-          Take the résumé with you <span aria-hidden="true">↓</span>
+          Take the résumé with you <span aria-hidden="true">↓︎</span>
         </a>
       </footer>
     </main>

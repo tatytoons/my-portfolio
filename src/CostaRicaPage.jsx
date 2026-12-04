@@ -61,9 +61,9 @@ export default function CostaRicaPage() {
   return (
     <main className="research-page costa-rica-page">
       <header className="portfolio-page-header research-page-header">
-        <a className="portfolio-home-link" href="./index.html">← Back to home</a>
+        <a className="portfolio-home-link" href="./index.html">←︎ Back to home</a>
         <span>Field notes · BIOL 128 · May 2026</span>
-        <a className="research-header-link" href="./research.html">Cosmetus research ↗</a>
+        <a className="research-header-link" href="./research.html">Cosmetus research ↗︎</a>
       </header>
 
       <section className="research-intro costa-rica-intro" aria-labelledby="costa-rica-title">
@@ -196,7 +196,7 @@ export default function CostaRicaPage() {
           documenting what I saw made the research more concrete and reinforced why
           biodiversity and the habitats that support it matter.
         </p>
-        <a className="resume-download-link" href="./research.html">Read the Cosmetus research <span aria-hidden="true">↗</span></a>
+        <a className="resume-download-link" href="./research.html">Read the Cosmetus research <span aria-hidden="true">↗︎</span></a>
       </section>
     </main>
   )

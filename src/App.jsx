@@ -454,10 +454,10 @@ export default function App() {
               I'm an illustrator, animator, and storyteller who loves combining art, creativity, and environmental science to tell meaningful stories and make a positive impact
             </p>
             <a className="portfolio-button" href="./portfolio.html">
-              open my portfolio <span aria-hidden="true">↗</span>
+              open my portfolio <span aria-hidden="true">↗︎</span>
             </a>
             <a className="resume-home-link" href="./resume.html">
-              read my field notes résumé <span aria-hidden="true">↗</span>
+              read my field notes résumé <span aria-hidden="true">↗︎</span>
             </a>
           </div>
         </section>
@@ -522,7 +522,7 @@ export default function App() {
                   >
                     <span className="entry-number">{entry.number}</span>
                     <span className="entry-copy"><span className="entry-title">{entry.title}</span><span className="entry-description">{entry.description}</span></span>
-                    <span className="entry-arrow" aria-hidden="true">↗</span>
+                    <span className="entry-arrow" aria-hidden="true">↗︎</span>
                   </a>
                 ) : (
                   <button
@@ -534,7 +534,7 @@ export default function App() {
                   >
                     <span className="entry-number">{entry.number}</span>
                     <span className="entry-copy"><span className="entry-title">{entry.title}</span><span className="entry-description">{entry.description}</span></span>
-                    <span className="entry-arrow" aria-hidden="true">↗</span>
+                    <span className="entry-arrow" aria-hidden="true">↗︎</span>
                   </button>
                 )
               ))}
@@ -554,7 +554,7 @@ export default function App() {
                 >
                   <span className="creative-icon" aria-hidden="true">{['✳', '✿', '♡'][index]}</span>
                   <span>{category}</span>
-                  <span className="entry-arrow" aria-hidden="true">↗</span>
+                  <span className="entry-arrow" aria-hidden="true">↗︎</span>
                 </button>
               ))}
             </div>

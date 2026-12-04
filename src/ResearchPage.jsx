@@ -77,9 +77,9 @@ export default function ResearchPage() {
   return (
     <main className="research-page">
       <header className="portfolio-page-header research-page-header">
-        <a className="portfolio-home-link" href="./index.html">← Back to home</a>
+        <a className="portfolio-home-link" href="./index.html">←︎ Back to home</a>
         <span>Research notes · Moravian University</span>
-        <a className="research-header-link" href="./resume.html">Field notes résumé ↗</a>
+        <a className="research-header-link" href="./resume.html">Field notes résumé ↗︎</a>
       </header>
 
       <section className="research-intro" aria-labelledby="research-title">
@@ -248,7 +248,7 @@ export default function ResearchPage() {
           <figcaption>
             <span>Moravian University · Tatyana Figuereo &amp; Daniel N. Proud</span>
             <a href={publicAsset('research/cosmetus-research-poster.jpg')} download>
-              Download poster <span aria-hidden="true">↓</span>
+              Download poster <span aria-hidden="true">↓︎</span>
             </a>
           </figcaption>
         </figure>
@@ -285,7 +285,7 @@ export default function ResearchPage() {
           Clearer taxonomy contributes to biodiversity research and can support
           conservation work by making species distinctions more accurate.
         </p>
-        <a className="resume-download-link" href="./index.html">Back to my portfolio <span aria-hidden="true">↗</span></a>
+        <a className="resume-download-link" href="./index.html">Back to my portfolio <span aria-hidden="true">↗︎</span></a>
       </section>
     </main>
   )

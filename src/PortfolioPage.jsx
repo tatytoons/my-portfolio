@@ -58,7 +58,7 @@ export default function PortfolioPage() {
   return (
     <main className="portfolio-page">
       <header className="portfolio-page-header">
-        <a className="portfolio-home-link" href="./index.html">← Back to home</a>
+        <a className="portfolio-home-link" href="./index.html">←︎ Back to home</a>
         <span>Tatyana Toons</span>
       </header>
 
@@ -72,8 +72,8 @@ export default function PortfolioPage() {
         <div className="portfolio-carousel-controls">
           <span>Selected work</span>
           <div>
-            <button type="button" aria-label="Scroll to previous artwork" onClick={() => scrollCarousel(-1)}>←</button>
-            <button type="button" aria-label="Scroll to next artwork" onClick={() => scrollCarousel(1)}>→</button>
+            <button type="button" aria-label="Scroll to previous artwork" onClick={() => scrollCarousel(-1)}>←︎</button>
+            <button type="button" aria-label="Scroll to next artwork" onClick={() => scrollCarousel(1)}>→︎</button>
           </div>
         </div>
         <div className="portfolio-carousel" ref={carouselRef} tabIndex="0" aria-label="Scrollable portfolio carousel">
@@ -99,7 +99,7 @@ export default function PortfolioPage() {
                 <p>{art.description}</p>
                 {art.type === 'pdf' && (
                   <a className="portfolio-pdf-link" href={art.pdf} target="_blank" rel="noreferrer">
-                    View full campaign PDF <span aria-hidden="true">↗</span>
+                    View full campaign PDF <span aria-hidden="true">↗︎</span>
                   </a>
                 )}
                 <div className="portfolio-summary-space" aria-label="Space for a project summary" />
@@ -107,7 +107,7 @@ export default function PortfolioPage() {
             </article>
           ))}
         </div>
-        <p className="portfolio-scroll-hint" aria-hidden="true">scroll or swipe sideways to see more →</p>
+        <p className="portfolio-scroll-hint" aria-hidden="true">scroll or swipe sideways to see more →︎</p>
       </section>
     </main>
   )
