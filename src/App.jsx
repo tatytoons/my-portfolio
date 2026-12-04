@@ -465,7 +465,10 @@ export default function App() {
         <section className="content-panels" aria-label="Explore my work">
           <article className="content-panel about-panel">
             <div className="mini-persona">
-              <img src={publicAsset('about-character.png')} alt="Tatyana's illustrated character" />
+              <img
+                src={publicAsset('tatyana-home-character.png')}
+                alt="Tatyana's illustrated character blowing a kiss."
+              />
             </div>
             <div className="panel-copy">
               <p className="eyebrow">{showFaq ? 'good to know' : 'a little introduction'}</p>
