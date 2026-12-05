@@ -152,6 +152,52 @@ function MicrophoneIcon() {
   )
 }
 
+function AboutAnimation() {
+  const videoRef = useRef(null)
+
+  useEffect(() => {
+    const video = videoRef.current
+    if (!video) return undefined
+
+    video.defaultMuted = true
+
+    const keepPlaying = () => {
+      if (document.visibilityState !== 'visible' || !video.paused) return
+      video.muted = true
+      video.play().catch((error) => {
+        console.error('Unable to autoplay the character animation.', error)
+      })
+    }
+
+    keepPlaying()
+    video.addEventListener('canplay', keepPlaying)
+    document.addEventListener('visibilitychange', keepPlaying)
+    return () => {
+      video.removeEventListener('canplay', keepPlaying)
+      document.removeEventListener('visibilitychange', keepPlaying)
+    }
+  }, [])
+
+  return (
+    <div className="mini-persona animation-project-card about-animation-card">
+      <div className="about-animation-media">
+        <video
+          ref={videoRef}
+          className="artwork-image"
+          src={publicAsset('tatyana-character.mp4')}
+          aria-label="Tatyana's animated character"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          controls={false}
+        />
+      </div>
+    </div>
+  )
+}
+
 export default function App() {
   const audioContextRef = useRef(null)
   const nextWindowId = useRef(0)
@@ -464,12 +510,7 @@ export default function App() {
 
         <section className="content-panels" aria-label="Explore my work">
           <article className="content-panel about-panel">
-            <div className="mini-persona">
-              <img
-                src={publicAsset('tatyana-home-character.png')}
-                alt="Tatyana's illustrated character blowing a kiss."
-              />
-            </div>
+            <AboutAnimation />
             <div className="panel-copy">
               <p className="eyebrow">{showFaq ? 'good to know' : 'a little introduction'}</p>
               <h2>{showFaq ? 'faq' : 'more about me'}<span>.</span></h2>
@@ -762,16 +803,26 @@ export default function App() {
                   },
                 ].map((video) => (
                   <article className="animation-project-card" key={video.src}>
-                    <video
-                      className="artwork-image"
-                      src={publicAsset(video.src)}
-                      poster={video.poster ? publicAsset(video.poster) : undefined}
-                      aria-label={video.title}
-                      controls
-                      muted
-                      playsInline
-                      preload={video.poster ? 'none' : 'metadata'}
-                    />
+                    {video.type === 'image' ? (
+                      <img
+                        className="artwork-image"
+                        src={publicAsset(video.src)}
+                        alt={video.title}
+                      />
+                    ) : (
+                      <video
+                        className="artwork-image"
+                        src={publicAsset(video.src)}
+                        poster={video.poster ? publicAsset(video.poster) : undefined}
+                        aria-label={video.title}
+                        controls
+                        autoPlay={video.autoPlay}
+                        loop={video.loop}
+                        muted
+                        playsInline
+                        preload={video.poster ? 'none' : 'metadata'}
+                      />
+                    )}
                     <h3>{video.title}</h3>
                   </article>
                 ))}

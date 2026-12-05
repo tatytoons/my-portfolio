@@ -765,12 +765,38 @@ a:focus-visible {
   border-radius: 4px;
 }
 
-.mini-persona img {
+.mini-persona img,
+.mini-persona video {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
   object-position: center bottom;
+}
+
+.about-animation-card {
+  display: flex;
+  flex-direction: column;
+  width: min(40%, 420px);
+  height: auto;
+  min-width: 120px;
+  align-self: center;
+  background: transparent;
+}
+
+.about-animation-media {
+  position: relative;
+  background: var(--paper);
+}
+
+.about-animation-card .about-animation-media .artwork-image {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  min-height: 0;
+  background: var(--paper);
+  object-fit: cover;
+  object-position: center;
 }
 
 .panel-copy {
@@ -1123,6 +1149,12 @@ a:focus-visible {
   overflow: hidden;
   border: 1px solid var(--line);
   background: var(--accent-soft);
+}
+
+.mini-persona.about-animation-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
 }
 
 .animation-project-card .artwork-image {
@@ -1961,6 +1993,12 @@ a:focus-visible {
     min-height: 0;
     grid-column: 1;
     grid-row: 1;
+  }
+
+  .about-animation-card {
+    width: 100%;
+    height: auto;
+    min-width: 0;
   }
 
   .panel-copy {
