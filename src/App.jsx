@@ -122,19 +122,18 @@ function AboutAnimation({ showFaq }) {
   return (
     <div className="mini-persona about-animation-card">
       <div className="about-animation-media">
-        {showFaq ? (
-          <img
-            className="artwork-image character-animation faq-animation"
-            src={publicAsset('faq-character.png')}
-            alt="FAQ character animation"
-          />
-        ) : (
-          <img
-            className="artwork-image character-animation"
-            src={publicAsset('about-character-transparent.gif')}
-            alt="Tatyana's animated character"
-          />
-        )}
+        <img
+          className="artwork-image character-animation"
+          src={publicAsset('about-character-transparent.png')}
+          alt="Tatyana's animated character"
+          aria-hidden={showFaq}
+        />
+        <img
+          className="artwork-image character-animation faq-animation"
+          src={publicAsset('faq-character.png')}
+          alt="FAQ character animation"
+          aria-hidden={!showFaq}
+        />
       </div>
     </div>
   )
@@ -571,7 +570,7 @@ export default function App() {
           <div className="hero-character-area">
             <img
               className="hero-character"
-              src={publicAsset('hero-character-transparent.gif')}
+              src={publicAsset('hero-character-transparent.png')}
               alt=""
               aria-hidden="true"
             />
@@ -598,8 +597,12 @@ export default function App() {
               <p className="eyebrow">{showFaq ? 'good to know' : 'a little introduction'}</p>
               <h2>{showFaq ? 'faq' : 'more about me'}<span>.</span></h2>
               {showFaq ? (
-                <div className="faq-copy">
+                <div className="faq-copy" role="region" aria-label="Frequently asked questions" tabIndex={0}>
                   <p><strong>What do I do?</strong><br />I explore ideas and make thoughtful things.</p>
+                  <p><strong>What inspires my art?</strong><br />Wildlife, conservation, and the small details I notice in nature. I use illustration and animation to share what makes them worth a closer look.</p>
+                  <p><strong>What have I researched?</strong><br />I studied harvestmen from Costa Rica, focusing on their anatomy and evolutionary relationships. I also drew scientific illustrations to document their features.</p>
+                  <p><strong>What tools do I create with?</strong><br />My toolkit includes Procreate and Photoshop for illustration and After Effects for animation.</p>
+                  <p><strong>Where can I see more of my work?</strong><br />My <a href="./portfolio.html">portfolio</a> has my artwork and animations, and my <a href="./resume.html">field notes résumé</a> covers my research and fieldwork.</p>
                   <p><strong>What am I open to?</strong><br />New projects, kind people, and collaboration.</p>
                 </div>
               ) : (

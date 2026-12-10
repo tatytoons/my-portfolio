@@ -8,6 +8,7 @@ const milestones = [
     kind: 'Research',
     title: 'Independent research · Cosmetus',
     subtitle: 'Opiliones (Cosmetidae), Costa Rica',
+    link: { href: './research.html', label: 'Read the Cosmetus research' },
     details: [
       'Studied morphology and phylogenomics, including questions around the genus Cosmetus and its non-monophyly.',
       'Created scientific illustrations and analyzed spine morphology.',
@@ -18,6 +19,7 @@ const milestones = [
     date: 'May 2026',
     kind: 'Field notes',
     title: 'Costa Rica environmental field experience',
+    link: { href: './costa-rica.html', label: 'Explore the Costa Rica field experience' },
     details: [
       "Made field observations and studied biodiversity across Costa Rica's ecosystems.",
       'Explored conservation, habitat connections, and climate impacts.',
@@ -28,6 +30,7 @@ const milestones = [
     date: '2024 to present',
     kind: 'The studio',
     title: 'Portfolio projects',
+    link: { href: './portfolio.html', label: 'View my portfolio' },
     details: [
       'Create animation, illustration, and design work with environmental themes.',
       'Explore educational storytelling, environmental technology, and emerging ideas.',
@@ -93,7 +96,7 @@ export default function ResumePage() {
         <figure className="field-notes-illustration">
           <img
             className="character-animation"
-            src={publicAsset('about-character-transparent.gif')}
+            src={publicAsset('about-character-transparent.png')}
             alt="Tatyana's animated character"
           />
           <figcaption>curiosity is the beginning of every good story</figcaption>
@@ -118,6 +121,11 @@ export default function ResumePage() {
                 <ul>
                   {milestone.details.map((detail) => <li key={detail}>{detail}</li>)}
                 </ul>
+                {milestone.link && (
+                  <a className="resume-download-link" href={milestone.link.href}>
+                    {milestone.link.label} <span aria-hidden="true">↗︎</span>
+                  </a>
+                )}
               </article>
             </li>
           ))}
