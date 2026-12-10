@@ -120,10 +120,10 @@ function MicrophoneIcon() {
 
 function AboutAnimation() {
   return (
-    <div className="mini-persona animation-project-card about-animation-card">
+    <div className="mini-persona about-animation-card">
       <div className="about-animation-media">
         <img
-          className="artwork-image"
+          className="artwork-image character-animation"
           src={publicAsset('about-character-transparent.gif')}
           alt="Tatyana's animated character"
         />

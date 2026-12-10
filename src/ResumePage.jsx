@@ -91,7 +91,11 @@ export default function ResumePage() {
           </div>
         </div>
         <figure className="field-notes-illustration">
-          <img src={publicAsset('about-character.png')} alt="Tatyana's illustrated character" />
+          <img
+            className="character-animation"
+            src={publicAsset('about-character-transparent.gif')}
+            alt="Tatyana's animated character"
+          />
           <figcaption>curiosity is the beginning of every good story</figcaption>
         </figure>
       </section>

@@ -855,7 +855,7 @@ a:focus-visible {
   height: auto;
   min-width: 120px;
   align-self: center;
-  background: transparent;
+  border-radius: 0;
 }
 
 .about-animation-media {
@@ -871,6 +871,14 @@ a:focus-visible {
   background: transparent;
   object-fit: contain;
   object-position: center;
+}
+
+.character-animation {
+  filter:
+    drop-shadow(2px 0 0 white)
+    drop-shadow(-2px 0 0 white)
+    drop-shadow(0 2px 0 white)
+    drop-shadow(0 -2px 0 white);
 }
 
 .panel-copy {
@@ -1223,12 +1231,6 @@ a:focus-visible {
   overflow: hidden;
   border: 1px solid var(--line);
   background: var(--accent-soft);
-}
-
-.mini-persona.about-animation-card {
-  background: transparent;
-  border: 0;
-  border-radius: 0;
 }
 
 .animation-project-card .artwork-image {
