@@ -1,4 +1,7 @@
 import { useEffect } from 'react'
+import SiteLogo from './components/SiteLogo.jsx'
+import { linkedInUrl } from './lib/contactLinks.js'
+import { characterLoops } from './lib/portfolioWork.js'
 
 const publicAsset = (filename) => new URL(`${import.meta.env.BASE_URL}${filename}`, document.baseURI).href
 
@@ -8,7 +11,7 @@ const milestones = [
     kind: 'Research',
     title: 'Independent research · Cosmetus',
     subtitle: 'Opiliones (Cosmetidae), Costa Rica',
-    link: { href: './research.html', label: 'Read the Cosmetus research' },
+    link: { href: './research.html', label: 'Read the Cosmetus research', transitionName: 'research-title' },
     details: [
       'Studied morphology and phylogenomics, including questions around the genus Cosmetus and its non-monophyly.',
       'Created scientific illustrations and analyzed spine morphology.',
@@ -19,7 +22,7 @@ const milestones = [
     date: 'May 2026',
     kind: 'Field notes',
     title: 'Costa Rica environmental field experience',
-    link: { href: './costa-rica.html', label: 'Explore the Costa Rica field experience' },
+    link: { href: './costa-rica.html', label: 'Explore the Costa Rica field experience', transitionName: 'costa-rica-title' },
     details: [
       "Made field observations and studied biodiversity across Costa Rica's ecosystems.",
       'Explored conservation, habitat connections, and climate impacts.',
@@ -30,7 +33,7 @@ const milestones = [
     date: '2024 to present',
     kind: 'The studio',
     title: 'Portfolio projects',
-    link: { href: './portfolio.html', label: 'View my portfolio' },
+    link: { href: './portfolio.html', label: 'View my portfolio', transitionName: 'portfolio-title' },
     details: [
       'Create animation, illustration, and design work with environmental themes.',
       'Explore educational storytelling, environmental technology, and emerging ideas.',
@@ -75,7 +78,7 @@ export default function ResumePage() {
   return (
     <main className="resume-page">
       <header className="portfolio-page-header resume-page-header">
-        <a className="portfolio-home-link" href="./index.html">←︎ Back to home</a>
+        <a className="portfolio-home-link" href="./index.html"><SiteLogo /> Back to home</a>
         <span>Field notes · Tatyana Figuereo</span>
         <a className="resume-download-link" href="./tatyana-field-notes-resume.pdf" download>
           Download résumé <span aria-hidden="true">↓︎</span>
@@ -96,7 +99,7 @@ export default function ResumePage() {
         <figure className="field-notes-illustration">
           <img
             className="character-animation"
-            src={publicAsset('about-character-transparent.png')}
+            src={publicAsset(characterLoops.about.src)}
             alt="Tatyana's animated character"
           />
           <figcaption>curiosity is the beginning of every good story</figcaption>
@@ -116,7 +119,7 @@ export default function ResumePage() {
                 <span className="resume-timeline-kind">{milestone.kind}</span>
               </div>
               <article className="resume-experience-card">
-                <h3>{milestone.title}</h3>
+                <h3 className="page-transition-element" style={{ '--page-transition-name': milestone.link?.transitionName }}>{milestone.title}</h3>
                 {milestone.subtitle && <p className="resume-card-subtitle">{milestone.subtitle}</p>}
                 <ul>
                   {milestone.details.map((detail) => <li key={detail}>{detail}</li>)}
@@ -174,7 +177,7 @@ export default function ResumePage() {
           <p className="eyebrow">follow up or say hello</p>
           <h2>Let’s make something meaningful.</h2>
           <a href="mailto:tatyanafiguereo@gmail.com">tatyanafiguereo@gmail.com</a>
-          <a href="https://www.linkedin.com/in/tatyana-figuereo-84993a2a3/" target="_blank" rel="noreferrer">LinkedIn ↗︎</a>
+          <a href={linkedInUrl} target="_blank" rel="noreferrer">LinkedIn ↗︎</a>
         </div>
         <a className="resume-download-link" href="./tatyana-field-notes-resume.pdf" download>
           Take the résumé with you <span aria-hidden="true">↓︎</span>

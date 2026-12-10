@@ -5,7 +5,23 @@ import react from '@vitejs/plugin-react'
 // a GitHub Pages project URL (user.github.io/repo/), or a custom domain
 export default defineConfig({
   base: './',
-  plugins: [react()],
+  plugins: [
+    react(),
+    {
+      name: 'preserve-render-blocking-entry',
+      apply: 'build',
+      transformIndexHtml: {
+        order: 'post',
+        handler(html) {
+          // Vite replaces the entry tag. Keep the first paint after React mounts for shared page transitions.
+          return html.replace(
+            '<script type="module" crossorigin',
+            '<script type="module" blocking="render" crossorigin',
+          )
+        },
+      },
+    },
+  ],
   build: {
     rollupOptions: {
       input: {

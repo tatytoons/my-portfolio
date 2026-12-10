@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import SiteLogo from './components/SiteLogo.jsx'
 
 const publicAsset = (filename) => new URL(`${import.meta.env.BASE_URL}${filename}`, document.baseURI).href
 
@@ -61,7 +62,7 @@ export default function CostaRicaPage() {
   return (
     <main className="research-page costa-rica-page">
       <header className="portfolio-page-header research-page-header">
-        <a className="portfolio-home-link" href="./index.html">←︎ Back to home</a>
+        <a className="portfolio-home-link" href="./index.html"><SiteLogo /> Back to home</a>
         <span>Field notes · BIOL 128 · May 2026</span>
         <a className="research-header-link" href="./research.html">Cosmetus research ↗︎</a>
       </header>
@@ -69,7 +70,7 @@ export default function CostaRicaPage() {
       <section className="research-intro costa-rica-intro" aria-labelledby="costa-rica-title">
         <div className="research-intro-copy">
           <p className="eyebrow">Costa Rica · Field experience · Dr. Daniel Proud</p>
-          <h1 id="costa-rica-title">From the field,<br /><em>to the research.</em></h1>
+          <h1 id="costa-rica-title" className="page-transition-element" style={{ '--page-transition-name': 'costa-rica-title' }}>From the field,<br /><em>to the research.</em></h1>
           <p className="research-lede">
             In Costa Rica, I encountered the harvestmen I had been studying in their
             natural environment. Observing and collecting <i>Cosmetus</i> specimens
@@ -89,9 +90,11 @@ export default function CostaRicaPage() {
             aria-label="Open full-size photo: Field searching in Costa Rica"
           >
             <img
+              className="page-transition-element"
+              style={{ '--page-transition-name': 'costa-rica-photo' }}
               src={publicAsset('costa-rica/field-sampling.jpg')}
               alt="Researchers searching the forest floor during fieldwork in Costa Rica."
-              loading="eager"
+              fetchPriority="high"
             />
           </a>
           <figcaption>Field searching in Costa Rica</figcaption>

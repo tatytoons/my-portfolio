@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import SiteLogo from './components/SiteLogo.jsx'
 import Window from './components/Window.jsx'
+import { linkedInUrl } from './lib/contactLinks.js'
+import { animationStudies, characterLoops, characterStudies, illustrationStudies } from './lib/portfolioWork.js'
 import { isSupabaseConfigured, ownerEmail, supabase } from './lib/supabase.js'
 import {
   createVisitorDoodle,
@@ -15,6 +18,8 @@ const portfolioTabs = {
       title: 'Cosmetus: three distinct clades',
       description: 'How morphology and UCE phylogenomics challenge a genus.',
       href: './research.html',
+      image: 'research/cosmetus-poster-presentation.jpg',
+      transitionName: 'research-photo',
     },
   ],
   Projects: [
@@ -37,34 +42,15 @@ const portfolioTabs = {
       title: 'Field notes from Costa Rica',
       description: 'Finding Cosmetus and documenting biodiversity.',
       href: './costa-rica.html',
+      image: 'costa-rica/field-sampling.jpg',
+      transitionName: 'costa-rica-photo',
     },
   ],
 }
 
 const creativeCategories = {
-  Animations: ['Animation still 1', 'Animation still 2', 'Animation still 3'],
-  Illustrations: [
-    {
-      label: 'Sonic and Tails · Green Hill',
-      src: 'illustrations/sonic-green-hill.jpg',
-      alt: 'Hand-drawn Sonic and Tails artwork in a colorful Green Hill landscape.',
-    },
-    {
-      label: 'Sonic · Pixel Art Study',
-      src: 'illustrations/sonic-pixel-art.jpg',
-      alt: 'Black-and-white pixel-art-style Sonic scene with a city skyline and game-inspired landscape.',
-    },
-    {
-      label: 'Sonic and Tails · Character Study',
-      src: 'illustrations/sonic-tails-study.jpg',
-      alt: 'Yellow-toned hand-drawn character study of Sonic and Tails.',
-    },
-    {
-      label: 'Pikachu · Paper Collage',
-      src: 'illustrations/pikachu-collage.jpg',
-      alt: 'Colorful paper-collage artwork of Pikachu surrounded by lightning and bright shapes.',
-    },
-  ],
+  Animations: characterStudies,
+  Illustrations: illustrationStudies,
   Collaborations: ['Collaboration 1', 'Collaboration 2', 'Collaboration 3'],
 }
 
@@ -124,13 +110,13 @@ function AboutAnimation({ showFaq }) {
       <div className="about-animation-media">
         <img
           className="artwork-image character-animation"
-          src={publicAsset('about-character-transparent.png')}
+          src={publicAsset(characterLoops.about.src)}
           alt="Tatyana's animated character"
           aria-hidden={showFaq}
         />
         <img
           className="artwork-image character-animation faq-animation"
-          src={publicAsset('faq-character.png')}
+          src={publicAsset(characterLoops.faq.src)}
           alt="FAQ character animation"
           aria-hidden={!showFaq}
         />
@@ -144,7 +130,10 @@ export default function App() {
   const nextWindowId = useRef(0)
   const nextWindowZ = useRef(10000)
   const [theme, setTheme] = useState(getInitialTheme)
-  const [activeTab, setActiveTab] = useState('Research')
+  const [activeTab, setActiveTab] = useState(() => {
+    const savedTab = window.history.state?.portfolioTab
+    return Object.hasOwn(portfolioTabs, savedTab) ? savedTab : 'Research'
+  })
   const [showFaq, setShowFaq] = useState(false)
   const [windows, setWindows] = useState([])
   const [showEmailThanks, setShowEmailThanks] = useState(false)
@@ -552,7 +541,7 @@ export default function App() {
     >
       <header className="site-header">
         <a className="wordmark" href="#top" aria-label="Tatyana home">
-          <img src={publicAsset('tatyana-avatar-transparent.png')} alt="Tatyana Toons character" />
+          <SiteLogo />
           <span>Tatyana Toons</span>
         </a>
         <button
@@ -570,7 +559,7 @@ export default function App() {
           <div className="hero-character-area">
             <img
               className="hero-character"
-              src={publicAsset('hero-character-transparent.png')}
+              src={publicAsset(characterLoops.banner.src)}
               alt=""
               aria-hidden="true"
             />
@@ -629,7 +618,10 @@ export default function App() {
                   role="tab"
                   aria-selected={activeTab === tab}
                   aria-controls="portfolio-tab-content"
-                  onClick={() => setActiveTab(tab)}
+                  onClick={() => {
+                    setActiveTab(tab)
+                    window.history.replaceState({ ...window.history.state, portfolioTab: tab }, '')
+                  }}
                 >
                   {tab}
                 </button>
@@ -645,12 +637,17 @@ export default function App() {
               {portfolioTabs[activeTab].map((entry) => (
                 entry.href ? (
                   <a
-                    className="portfolio-entry"
+                    className="portfolio-entry portfolio-entry-with-photo"
                     key={entry.number}
                     href={entry.href}
                     aria-label={`Read ${activeTab.toLowerCase()} details: ${entry.title}`}
                   >
-                    <span className="entry-number">{entry.number}</span>
+                    <img
+                      className="entry-thumbnail page-transition-element"
+                      style={{ '--page-transition-name': entry.transitionName }}
+                      src={publicAsset(entry.image)}
+                      alt=""
+                    />
                     <span className="entry-copy"><span className="entry-title">{entry.title}</span><span className="entry-description">{entry.description}</span></span>
                     <span className="entry-arrow" aria-hidden="true">↗︎</span>
                   </a>
@@ -694,7 +691,7 @@ export default function App() {
         </section>
       </main>
 
-      <footer className="site-footer">
+      <footer className="site-footer" id="footer">
         <div className="site-footer-content">
           <a className="footer-brand" href="#top">Tatyana Toons</a>
           <div className="footer-social-links">
@@ -709,9 +706,22 @@ export default function App() {
               <MicrophoneIcon />
               <span className="sound-toggle-status" aria-hidden="true">{soundEnabled ? 'on' : 'off'}</span>
             </button>
-            <span className="instagram-icon" role="img" aria-label="Instagram">
+            <a className="instagram-icon" href="https://www.instagram.com/tatyanatoons/" target="_blank" rel="noreferrer" aria-label="Tatyana Toons on Instagram">
               <InstagramIcon />
-            </span>
+            </a>
+            <a className="linkedin-icon" href={linkedInUrl} target="_blank" rel="noreferrer" aria-label="Tatyana Figuereo on LinkedIn">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M6.5 8.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM5 10h3v10H5zm5 0h3v1.4a3.7 3.7 0 0 1 3-1.6c2.5 0 3.5 1.6 3.5 4V20h-3v-5.6c0-1.2-.4-1.9-1.5-1.9s-2 .8-2 2V20h-3z" />
+              </svg>
+            </a>
+            <button className="footer-social-placeholder" type="button" disabled aria-label="TikTok" title="TikTok">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M14 3h3c.3 2.4 1.7 3.9 4 4.1v3a7.6 7.6 0 0 1-4-1.3v6.5a5.8 5.8 0 1 1-5.8-5.8v3a2.8 2.8 0 1 0 2.8 2.8z" />
+              </svg>
+            </button>
+            <button className="footer-social-placeholder" type="button" disabled aria-label="Behance" title="Behance">
+              <span aria-hidden="true">Bē</span>
+            </button>
             <button className="mail-link" type="button" onClick={openContact} aria-label="Open contact details">
               <MailIcon />
             </button>
@@ -923,15 +933,15 @@ export default function App() {
                   selectedEntry.category === 'Illustrations' ? (
                     <figure className="artwork-placeholder illustration-card" key={entry.src}>
                       <img className="artwork-image" src={publicAsset(entry.src)} alt={entry.alt} loading="lazy" />
-                      <figcaption className="artwork-placeholder-label">{entry.label}</figcaption>
+                      <figcaption className="artwork-placeholder-label">{entry.title}</figcaption>
                     </figure>
                   ) : (
-                    <div className="artwork-placeholder" key={entry}>
+                    <div className="artwork-placeholder" key={entry.src ?? entry}>
                       {selectedEntry.category === 'Animations' ? (
                         <video
                           className="artwork-image"
-                          src={publicAsset(`animation-artwork${index === 0 ? '' : `-${index + 1}`}.mp4`)}
-                          aria-label="Animated character artwork"
+                          src={publicAsset(entry.src)}
+                          aria-label={entry.title}
                           autoPlay
                           loop
                           muted
@@ -954,37 +964,18 @@ export default function App() {
             <div className="artwork-gallery">
               <p className="detail-lead">A selection of my character animation and mixed-media work.</p>
               <div className="artwork-grid animation-project-grid">
-                {[
-                  { title: 'Character animation 1', src: 'animation-artwork.mp4' },
-                  { title: 'Character animation 2', src: 'animation-artwork-2.mp4' },
-                  { title: 'Character animation 3', src: 'animation-artwork-3.mp4' },
-                  {
-                    title: 'Mixed-Media Animation Study',
-                    src: 'mixed-media-animation.mp4',
-                    poster: 'mixed-media-animation-poster.jpg',
-                  },
-                ].map((video) => (
+                {animationStudies.map((video) => (
                   <article className="animation-project-card" key={video.src}>
-                    {video.type === 'image' ? (
-                      <img
-                        className="artwork-image"
-                        src={publicAsset(video.src)}
-                        alt={video.title}
-                      />
-                    ) : (
-                      <video
-                        className="artwork-image"
-                        src={publicAsset(video.src)}
-                        poster={video.poster ? publicAsset(video.poster) : undefined}
-                        aria-label={video.title}
-                        controls
-                        autoPlay={video.autoPlay}
-                        loop={video.loop}
-                        muted
-                        playsInline
-                        preload={video.poster ? 'none' : 'metadata'}
-                      />
-                    )}
+                    <video
+                      className="artwork-image"
+                      src={publicAsset(video.src)}
+                      poster={video.poster ? publicAsset(video.poster) : undefined}
+                      aria-label={video.title}
+                      controls
+                      muted
+                      playsInline
+                      preload={video.poster ? 'none' : 'metadata'}
+                    />
                     <h3>{video.title}</h3>
                   </article>
                 ))}

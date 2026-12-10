@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import SiteLogo from './components/SiteLogo.jsx'
 
 const publicAsset = (filename) => new URL(`${import.meta.env.BASE_URL}${filename}`, document.baseURI).href
 
@@ -77,7 +78,7 @@ export default function ResearchPage() {
   return (
     <main className="research-page">
       <header className="portfolio-page-header research-page-header">
-        <a className="portfolio-home-link" href="./index.html">←︎ Back to home</a>
+        <a className="portfolio-home-link" href="./index.html"><SiteLogo /> Back to home</a>
         <span>Research notes · Moravian University</span>
         <a className="research-header-link" href="./resume.html">Field notes résumé ↗︎</a>
       </header>
@@ -85,7 +86,7 @@ export default function ResearchPage() {
       <section className="research-intro" aria-labelledby="research-title">
         <div className="research-intro-copy">
           <p className="eyebrow">Undergraduate research · Opiliones · Systematics</p>
-          <h1 id="research-title">One familiar spine.<br /><em>Three separate branches.</em></h1>
+          <h1 id="research-title" className="page-transition-element" style={{ '--page-transition-name': 'research-title' }}>One familiar spine.<br /><em>Three separate branches.</em></h1>
           <p className="research-lede">
             A UCE phylogeny and comparative morphology reveal that the harvestman genus
             <i> Cosmetus</i> is not a single evolutionary group.
@@ -98,6 +99,8 @@ export default function ResearchPage() {
         </div>
         <figure className="research-intro-photo">
           <img
+            className="page-transition-element"
+            style={{ '--page-transition-name': 'research-photo' }}
             src={publicAsset(photographs[0].src)}
             alt={photographs[0].alt}
             fetchPriority="high"

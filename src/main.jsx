@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'
+import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import App from './App.jsx'
 import PortfolioPage from './PortfolioPage.jsx'
@@ -17,13 +18,12 @@ function MotionEnhancements() {
     ) return undefined
 
     const revealTargets = document.querySelectorAll([
-      '.site-shell > main > section',
-      '.site-shell .content-panel',
-      '.research-page > section',
-      '.resume-page > section',
+      '.site-shell .content-panel:not(.portfolio-panel)',
+      '.research-page > section:not(.research-intro)',
+      '.resume-page > section:not(.resume-journey)',
       '.resume-timeline-item',
       '.resume-detail-card',
-      '.portfolio-page > section',
+      '.portfolio-page > section:not(.portfolio-page-intro)',
       '.portfolio-art-card',
       '.research-clade-card',
       '.research-photo-card',
@@ -40,7 +40,7 @@ function MotionEnhancements() {
     revealTargets.forEach((element) => {
       const siblingIndex = Array.from(element.parentElement.children).indexOf(element)
       element.style.setProperty('--reveal-delay', `${Math.min(siblingIndex, 4) * 55}ms`)
-      element.classList.add('motion-reveal')
+      if (!element.matches('.resume-timeline-item')) element.classList.add('motion-reveal')
       observer.observe(element)
     })
 
@@ -50,7 +50,10 @@ function MotionEnhancements() {
   return null
 }
 
-createRoot(document.getElementById('root')).render(
+const root = createRoot(document.getElementById('root'))
+
+// Make the incoming page's shared elements available for the first paint.
+flushSync(() => root.render(
   <React.StrictMode>
     <>
       <MotionEnhancements />
@@ -65,4 +68,4 @@ createRoot(document.getElementById('root')).render(
               : <App />}
     </>
   </React.StrictMode>
-)
+))
