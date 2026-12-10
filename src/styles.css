@@ -707,17 +707,24 @@ a:focus-visible {
   backdrop-filter: blur(2px);
 }
 
+.hero-character-area {
+  position: relative;
+  min-width: 0;
+  flex: 1;
+  align-self: stretch;
+}
+
 .hero-character {
   position: absolute;
   z-index: 1;
   bottom: 0;
-  left: -48px;
-  width: auto;
-  height: 92%;
-  max-width: none;
+  left: 50%;
+  width: 120%;
+  height: 98%;
   object-fit: contain;
-  object-position: center;
+  object-position: center bottom;
   pointer-events: none;
+  transform: translateX(-50%);
 }
 
 :root[data-theme='dark'] .hero-copy {
@@ -873,12 +880,19 @@ a:focus-visible {
   object-position: center;
 }
 
+.faq-animation {
+  transform: scale(1.85);
+  --character-outline-offset: 1px;
+  --character-color-filter: contrast(1.1) saturate(1.05);
+}
+
 .character-animation {
   filter:
-    drop-shadow(2px 0 0 white)
-    drop-shadow(-2px 0 0 white)
-    drop-shadow(0 2px 0 white)
-    drop-shadow(0 -2px 0 white);
+    var(--character-color-filter, saturate(1))
+    drop-shadow(var(--character-outline-offset, 2px) 0 0 white)
+    drop-shadow(calc(-1 * var(--character-outline-offset, 2px)) 0 0 white)
+    drop-shadow(0 var(--character-outline-offset, 2px) 0 white)
+    drop-shadow(0 calc(-1 * var(--character-outline-offset, 2px)) 0 white);
 }
 
 .panel-copy {
@@ -1704,8 +1718,7 @@ a:focus-visible {
   }
 
   .hero-character {
-    left: -28px;
-    height: 72%;
+    height: 86%;
   }
 
   .about-nav {

@@ -166,7 +166,7 @@ export default function ResumePage() {
           <p className="eyebrow">follow up or say hello</p>
           <h2>Let’s make something meaningful.</h2>
           <a href="mailto:tatyanafiguereo@gmail.com">tatyanafiguereo@gmail.com</a>
-          <a href="https://www.linkedin.com/in/tatyanafiguereo" target="_blank" rel="noreferrer">LinkedIn ↗︎</a>
+          <a href="https://www.linkedin.com/in/tatyana-figuereo-84993a2a3/" target="_blank" rel="noreferrer">LinkedIn ↗︎</a>
         </div>
         <a className="resume-download-link" href="./tatyana-field-notes-resume.pdf" download>
           Take the résumé with you <span aria-hidden="true">↓︎</span>

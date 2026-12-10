@@ -118,15 +118,23 @@ function MicrophoneIcon() {
   )
 }
 
-function AboutAnimation() {
+function AboutAnimation({ showFaq }) {
   return (
     <div className="mini-persona about-animation-card">
       <div className="about-animation-media">
-        <img
-          className="artwork-image character-animation"
-          src={publicAsset('about-character-transparent.gif')}
-          alt="Tatyana's animated character"
-        />
+        {showFaq ? (
+          <img
+            className="artwork-image character-animation faq-animation"
+            src={publicAsset('faq-character.png')}
+            alt="FAQ character animation"
+          />
+        ) : (
+          <img
+            className="artwork-image character-animation"
+            src={publicAsset('about-character-transparent.gif')}
+            alt="Tatyana's animated character"
+          />
+        )}
       </div>
     </div>
   )
@@ -560,12 +568,14 @@ export default function App() {
 
       <main className="dashboard" id="top">
         <section className="hero-banner" aria-labelledby="hero-title">
-          <img
-            className="hero-character"
-            src={publicAsset('hero-character-transparent.gif')}
-            alt=""
-            aria-hidden="true"
-          />
+          <div className="hero-character-area">
+            <img
+              className="hero-character"
+              src={publicAsset('hero-character-transparent.gif')}
+              alt=""
+              aria-hidden="true"
+            />
+          </div>
           <div className="hero-copy">
             <p className="eyebrow"><span /> art with purpose</p>
             <h1 id="hero-title">Hi! I'm <em>Tatyana.</em></h1>
@@ -583,7 +593,7 @@ export default function App() {
 
         <section className="content-panels" aria-label="Explore my work">
           <article className="content-panel about-panel">
-            <AboutAnimation />
+            <AboutAnimation showFaq={showFaq} />
             <div className="panel-copy">
               <p className="eyebrow">{showFaq ? 'good to know' : 'a little introduction'}</p>
               <h2>{showFaq ? 'faq' : 'more about me'}<span>.</span></h2>
