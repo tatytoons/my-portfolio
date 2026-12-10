@@ -860,7 +860,7 @@ a:focus-visible {
 
 .about-animation-media {
   position: relative;
-  background: var(--paper);
+  background: transparent;
 }
 
 .about-animation-card .about-animation-media .artwork-image {
@@ -868,8 +868,8 @@ a:focus-visible {
   height: auto;
   aspect-ratio: 1;
   min-height: 0;
-  background: var(--paper);
-  object-fit: cover;
+  background: transparent;
+  object-fit: contain;
   object-position: center;
 }
 

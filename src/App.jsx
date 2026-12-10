@@ -119,45 +119,13 @@ function MicrophoneIcon() {
 }
 
 function AboutAnimation() {
-  const videoRef = useRef(null)
-
-  useEffect(() => {
-    const video = videoRef.current
-    if (!video) return undefined
-
-    video.defaultMuted = true
-
-    const keepPlaying = () => {
-      if (document.visibilityState !== 'visible' || !video.paused) return
-      video.muted = true
-      video.play().catch((error) => {
-        console.error('Unable to autoplay the character animation.', error)
-      })
-    }
-
-    keepPlaying()
-    video.addEventListener('canplay', keepPlaying)
-    document.addEventListener('visibilitychange', keepPlaying)
-    return () => {
-      video.removeEventListener('canplay', keepPlaying)
-      document.removeEventListener('visibilitychange', keepPlaying)
-    }
-  }, [])
-
   return (
     <div className="mini-persona animation-project-card about-animation-card">
       <div className="about-animation-media">
-        <video
-          ref={videoRef}
+        <img
           className="artwork-image"
-          src={publicAsset('tatyana-character.mp4')}
-          aria-label="Tatyana's animated character"
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="auto"
-          controls={false}
+          src={publicAsset('about-character-transparent.gif')}
+          alt="Tatyana's animated character"
         />
       </div>
     </div>
