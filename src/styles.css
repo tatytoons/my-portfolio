@@ -336,6 +336,62 @@ a:focus-visible {
   line-height: 1;
 }
 
+.notes-owner-tools {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.notes-owner-tools button,
+.owner-login-form button,
+.notes-empty button {
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 6px 11px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+}
+
+.owner-login-form {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.owner-login-form > div {
+  display: flex;
+  gap: 8px;
+}
+
+.owner-login-form input {
+  min-width: 0;
+  flex: 1;
+  padding: 8px 10px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+
+.notes-status {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.notes-status--error {
+  color: #a33336;
+}
+
 .notes-tabs {
   display: flex;
   gap: 8px;
@@ -457,6 +513,12 @@ a:focus-visible {
   cursor: pointer;
 }
 
+.note-submit:disabled,
+.notes-owner-tools button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
 .notes-list {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
@@ -465,6 +527,7 @@ a:focus-visible {
 }
 
 .sticky-note {
+  position: relative;
   min-height: 150px;
   padding: 18px 16px;
   border: 2px solid rgb(81 59 59 / 25%);
@@ -509,11 +572,32 @@ a:focus-visible {
   object-fit: contain;
 }
 
+.sticky-note-delete {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 1px solid rgb(81 59 59 / 35%);
+  border-radius: 50%;
+  background: rgb(255 255 255 / 70%);
+  color: #513b3b;
+  cursor: pointer;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
 .notes-empty {
   grid-column: 1 / -1;
   margin: 0;
   color: var(--muted);
   text-align: center;
+}
+
+.notes-empty p {
+  margin: 0 0 10px;
 }
 
 .theme-toggle {
@@ -582,6 +666,7 @@ a:focus-visible {
   min-height: clamp(460px, 55vh, 660px);
   flex: none;
   align-items: center;
+  justify-content: flex-end;
   overflow: hidden;
   padding: 12px clamp(24px, 6vw, 88px);
   border: 5px solid var(--line);
@@ -611,30 +696,6 @@ a:focus-visible {
     var(--campaign-banner);
 }
 
-.hero-persona {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  width: 46%;
-  align-self: stretch;
-  margin-block: -12px;
-  flex: none;
-  align-items: end;
-  justify-content: center;
-  transform: translateX(clamp(-48px, -4vw, -20px));
-}
-
-.banner-persona {
-  display: block;
-  width: auto;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  object-fit: contain;
-  object-position: center bottom;
-  overflow: visible;
-}
-
 .hero-copy {
   position: relative;
   z-index: 2;
@@ -644,6 +705,19 @@ a:focus-visible {
   border-radius: 16px;
   background: rgb(245 235 221 / 92%);
   backdrop-filter: blur(2px);
+}
+
+.hero-character {
+  position: absolute;
+  z-index: 1;
+  bottom: 0;
+  left: -48px;
+  width: auto;
+  height: 92%;
+  max-width: none;
+  object-fit: contain;
+  object-position: center;
+  pointer-events: none;
 }
 
 :root[data-theme='dark'] .hero-copy {
@@ -731,7 +805,7 @@ a:focus-visible {
   display: grid;
   flex: none;
   grid-template-columns: 1fr 1fr;
-  grid-template-rows: minmax(280px, auto) minmax(360px, auto);
+  grid-template-rows: minmax(280px, auto) auto;
   gap: clamp(12px, 2vw, 22px);
 }
 
@@ -843,6 +917,8 @@ a:focus-visible {
 
 .portfolio-panel {
   display: flex;
+  min-height: 0;
+  align-self: start;
   flex-direction: column;
   padding: clamp(10px, 1.5vw, 18px);
   padding-top: clamp(15px, 1.8vw, 23px);
@@ -889,10 +965,8 @@ a:focus-visible {
 
 .tab-content {
   display: flex;
-  min-height: 0;
-  flex: 1;
   flex-direction: column;
-  justify-content: space-around;
+  justify-content: flex-start;
   animation: tab-content-arrive 260ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
 }
 
@@ -1290,6 +1364,10 @@ a:focus-visible {
   transition: color 150ms ease;
 }
 
+.creative-entry--no-icon {
+  grid-template-columns: 1fr 16px;
+}
+
 .creative-entry:last-child {
   border-bottom: 0;
 }
@@ -1456,12 +1534,12 @@ a:focus-visible {
   color: var(--muted);
 }
 
-.portfolio-carousel-section {
+.portfolio-gallery-section {
   width: min(1160px, 100%);
   margin: 0 auto;
 }
 
-.portfolio-carousel-controls {
+.portfolio-gallery-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1470,90 +1548,56 @@ a:focus-visible {
   font-size: 1.15rem;
 }
 
-.portfolio-carousel-controls > div {
-  display: flex;
-  gap: 8px;
-}
-
-.portfolio-carousel-controls button {
-  display: grid;
-  width: 38px;
-  height: 38px;
-  place-items: center;
-  border: 1px solid var(--accent);
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--ink);
-  cursor: pointer;
-  font-size: 1.1rem;
-}
-
-.portfolio-carousel-controls button:hover {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.portfolio-carousel {
-  display: flex;
-  gap: 20px;
-  overflow-x: auto;
-  padding: 0 0 18px;
-  scroll-behavior: smooth;
-  scroll-snap-type: x mandatory;
-  scrollbar-color: var(--accent) var(--line);
-  scrollbar-width: thin;
-}
-
-.portfolio-carousel::-webkit-scrollbar {
-  height: 10px;
-}
-
-.portfolio-carousel::-webkit-scrollbar-track {
-  border-radius: 8px;
-  background: var(--line);
-}
-
-.portfolio-carousel::-webkit-scrollbar-thumb {
-  border: 2px solid var(--line);
-  border-radius: 8px;
-  background: var(--accent);
+.portfolio-masonry {
+  columns: 2;
+  column-gap: 24px;
 }
 
 .portfolio-art-card {
-  display: flex;
-  min-width: min(78vw, 430px);
-  max-width: min(78vw, 430px);
-  min-height: 560px;
+  display: inline-flex;
+  width: 100%;
+  margin: 0 0 24px;
   flex-direction: column;
   overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: 4px;
+  border-radius: 8px;
   background: var(--paper);
   box-shadow: var(--shadow);
-  scroll-snap-align: start;
+  break-inside: avoid;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.portfolio-art-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 36px rgb(52 42 49 / 24%);
 }
 
 .portfolio-art-image {
-  display: grid;
-  height: clamp(300px, 55vh, 560px);
-  place-items: center;
-  overflow: hidden;
+  display: block;
+  height: auto;
   border-bottom: 1px solid var(--line);
-  background: var(--bg);
+  background: var(--paper);
 }
 
 .portfolio-art-image img,
 .portfolio-art-image video {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
   object-fit: contain;
 }
 
-.portfolio-pdf-preview {
+.portfolio-pdf-preview,
+.portfolio-image-link {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+}
+
+.portfolio-pdf-preview:focus-visible,
+.portfolio-image-link:focus-visible {
+  outline: 3px solid var(--post-blue);
+  outline-offset: -3px;
 }
 
 .portfolio-pdf-link {
@@ -1571,8 +1615,6 @@ a:focus-visible {
 
 .portfolio-art-copy {
   display: flex;
-  min-height: 170px;
-  flex: 1;
   flex-direction: column;
   padding: 16px 18px;
 }
@@ -1589,19 +1631,6 @@ a:focus-visible {
   color: var(--muted);
   font-size: 0.88rem;
   line-height: 1.5;
-}
-
-.portfolio-summary-space {
-  min-height: 42px;
-  flex: 1;
-  border: 1px dashed var(--line);
-}
-
-.portfolio-scroll-hint {
-  margin: 9px 0 0;
-  color: var(--muted);
-  font-size: 0.8rem;
-  text-align: right;
 }
 
 @media (max-height: 700px) and (min-width: 761px) {
@@ -1672,14 +1701,14 @@ a:focus-visible {
     padding: 8px 20px;
   }
 
+  .hero-character {
+    left: -28px;
+    height: 72%;
+  }
+
   .about-nav {
     right: 20px;
     top: 14px;
-  }
-
-  .hero-persona {
-    width: 39%;
-    margin-block: -8px;
   }
 
   .hero-copy {
@@ -1822,11 +1851,6 @@ a:focus-visible {
     padding: 5px 12px;
   }
 
-  .hero-persona {
-    width: 38%;
-    margin-block: -5px;
-  }
-
   .hero-copy {
     width: 62%;
     padding: 9px;
@@ -1957,6 +1981,10 @@ a:focus-visible {
     font-size: 0.56rem;
   }
 
+  .creative-entry--no-icon {
+    grid-template-columns: 1fr 10px;
+  }
+
   .creative-icon {
     width: 16px;
     height: 16px;
@@ -1973,9 +2001,9 @@ a:focus-visible {
   .about-panel {
     grid-column: auto;
     display: grid;
-    grid-template-columns: minmax(64px, 0.3fr) minmax(0, 1fr);
+    grid-template-columns: minmax(112px, 0.42fr) minmax(0, 1fr);
     align-items: center;
-    gap: 8px;
+    gap: 12px;
     min-height: 210px;
     padding: 40px 10px 10px;
   }
@@ -2027,6 +2055,10 @@ a:focus-visible {
     min-height: 210px;
   }
 
+  .portfolio-panel {
+    min-height: 0;
+  }
+
   .research-page > section + section {
     margin-top: 40px;
   }
@@ -2060,15 +2092,13 @@ a:focus-visible {
   }
 
   .portfolio-art-card {
-    min-height: 460px;
+    margin-bottom: 16px;
   }
+}
 
-  .portfolio-art-image {
-    height: clamp(260px, 40vh, 360px);
-  }
-
-  .portfolio-scroll-hint {
-    margin-top: 6px;
+@media (max-width: 560px) {
+  .portfolio-masonry {
+    columns: 1;
   }
 }
 
@@ -3163,6 +3193,10 @@ a:focus-visible {
     gap: 18px;
   }
 
+  .research-mentor-symbol {
+    display: none;
+  }
+
   .research-caveat-stamp {
     width: 62px;
     height: 62px;
@@ -3190,6 +3224,11 @@ a:focus-visible {
   .resume-page {
     padding-right: 20px;
     padding-left: 20px;
+  }
+
+  .field-notes-intro .eyebrow > span,
+  .field-notes-actions a > span {
+    display: none;
   }
 
   .resume-page-header {

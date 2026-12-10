@@ -1,5 +1,12 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Window from './components/Window.jsx'
+import { isSupabaseConfigured, ownerEmail, supabase } from './lib/supabase.js'
+import {
+  createVisitorDoodle,
+  createVisitorNote,
+  deleteVisitorPost,
+  fetchVisitorPosts,
+} from './lib/visitorNotes.js'
 
 const portfolioTabs = {
   Research: [
@@ -25,29 +32,6 @@ const portfolioTabs = {
     },
   ],
   Adventures: [
-    {
-      number: '01',
-      title: 'A new place',
-      description: 'A favorite memory from the road.',
-      details: 'A little travel story about a place that stayed with me: the moments, sights, and unexpected details that made the visit special.',
-      highlights: ['Where I went and what brought me there', 'A favorite moment from the trip', 'What I brought home from the experience'],
-    },
-    {
-      number: '02',
-      title: 'A new skill',
-      description: 'Something fun I learned along the way.',
-      details: 'A personal account of learning something new, from the first attempt to the parts that finally clicked.',
-      highlights: ['Why I wanted to learn it', 'The practice and discoveries', 'What I want to try next'],
-    },
-    {
-      number: '03',
-      title: 'A little discovery',
-      description: 'Small moments that inspired me.',
-      details: 'A small discovery that turned into a memorable moment. Sometimes the smallest details are the ones that inspire the most.',
-      highlights: ['The moment I noticed it', 'Why it stuck with me', 'Where the idea led'],
-    },
-  ],
-  'Costa Rica': [
     {
       number: '01',
       title: 'Field notes from Costa Rica',
@@ -104,24 +88,6 @@ function getInitialSoundEnabled() {
     // storage blocked, keep button sounds enabled
   }
   return true
-}
-
-function getInitialNotes() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('visitor-notes') || '[]')
-    return Array.isArray(saved) ? saved : []
-  } catch {
-    return []
-  }
-}
-
-function getInitialDoodles() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('visitor-doodles') || '[]')
-    return Array.isArray(saved) ? saved : []
-  } catch {
-    return []
-  }
 }
 
 function MailIcon() {
@@ -210,14 +176,41 @@ export default function App() {
   const [soundEnabled, setSoundEnabled] = useState(getInitialSoundEnabled)
   const [showNotes, setShowNotes] = useState(false)
   const [notesTab, setNotesTab] = useState('write')
-  const [notes, setNotes] = useState(getInitialNotes)
-  const [doodles, setDoodles] = useState(getInitialDoodles)
+  const [visitorPosts, setVisitorPosts] = useState([])
+  const [postsStatus, setPostsStatus] = useState(isSupabaseConfigured ? 'loading' : 'unconfigured')
+  const [postsError, setPostsError] = useState('')
   const [noteText, setNoteText] = useState('')
   const [noteAuthor, setNoteAuthor] = useState('')
   const [doodleColor, setDoodleColor] = useState('#71394f')
   const [doodleSize, setDoodleSize] = useState(4)
+  const [isSubmittingPost, setIsSubmittingPost] = useState(false)
+  const [isOwner, setIsOwner] = useState(false)
+  const [showOwnerLogin, setShowOwnerLogin] = useState(false)
+  const [ownerEmailInput, setOwnerEmailInput] = useState(ownerEmail)
+  const [ownerAuthMessage, setOwnerAuthMessage] = useState('')
+  const [ownerAuthError, setOwnerAuthError] = useState('')
+  const [isSendingOwnerLink, setIsSendingOwnerLink] = useState(false)
   const doodleCanvasRef = useRef(null)
   const isDrawingRef = useRef(false)
+
+  const loadVisitorPosts = useCallback(async () => {
+    if (!isSupabaseConfigured) {
+      setPostsStatus('unconfigured')
+      return
+    }
+
+    setPostsStatus('loading')
+    setPostsError('')
+    try {
+      const posts = await fetchVisitorPosts()
+      setVisitorPosts(posts)
+      setPostsStatus('ready')
+    } catch (error) {
+      console.error('Unable to load visitor notes and drawings.', error)
+      setPostsError('Could not load notes and drawings. Please try again.')
+      setPostsStatus('error')
+    }
+  }, [])
 
   const playButtonClick = (event) => {
     const button = event.target.closest('button')
@@ -285,20 +278,58 @@ export default function App() {
   }, [soundEnabled])
 
   useEffect(() => {
-    try {
-      localStorage.setItem('visitor-notes', JSON.stringify(notes))
-    } catch {
-      // storage blocked, keep notes for this visit
-    }
-  }, [notes])
+    void loadVisitorPosts()
+  }, [loadVisitorPosts])
 
   useEffect(() => {
-    try {
-      localStorage.setItem('visitor-doodles', JSON.stringify(doodles))
-    } catch {
-      // storage blocked, keep doodles for this visit
+    if (!supabase) return undefined
+
+    let active = true
+    const updateOwner = (session) => {
+      const signedInEmail = session?.user?.email?.trim().toLowerCase()
+      setIsOwner(Boolean(ownerEmail && signedInEmail === ownerEmail))
     }
-  }, [doodles])
+
+    supabase.auth.getSession()
+      .then(({ data, error }) => {
+        if (error) throw error
+        if (active) updateOwner(data.session)
+      })
+      .catch((error) => {
+        console.error('Unable to restore the owner sign-in session.', error)
+        if (active) setOwnerAuthError('Could not restore owner sign-in. Please refresh and try again.')
+      })
+
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      updateOwner(session)
+      setOwnerAuthMessage('')
+      setOwnerAuthError('')
+    })
+
+    return () => {
+      active = false
+      subscription.unsubscribe()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!supabase) return undefined
+
+    const channel = supabase
+      .channel('public-visitor-notes')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'visitor_notes' }, () => {
+        void loadVisitorPosts()
+      })
+      .subscribe((status, error) => {
+        if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+          console.error('Live note updates are unavailable.', error ?? status)
+        }
+      })
+
+    return () => {
+      void supabase.removeChannel(channel)
+    }
+  }, [loadVisitorPosts])
 
   useEffect(() => {
     if (!windows.length) return undefined
@@ -325,22 +356,28 @@ export default function App() {
     window.location.href = './portfolio.html'
   }
 
-  const addNote = (event) => {
+  const addNote = async (event) => {
     event.preventDefault()
     const message = noteText.trim()
-    if (!message) return
+    if (!message || isSubmittingPost) return
 
-    setNotes((current) => [
-      ...current,
-      {
-        id: `${Date.now()}-${Math.random()}`,
+    setPostsError('')
+    setIsSubmittingPost(true)
+    try {
+      const post = await createVisitorNote({
         message,
         author: noteAuthor.trim() || 'a visitor',
-        color: current.length % 3,
-      },
-    ])
-    setNoteText('')
-    setNoteAuthor('')
+        color: visitorPosts.length % 3,
+      })
+      setVisitorPosts((current) => [...current, post])
+      setNoteText('')
+      setNoteAuthor('')
+    } catch (error) {
+      console.error('Unable to publish visitor note.', error)
+      setPostsError(error instanceof Error ? error.message : 'Could not publish your note. Please try again.')
+    } finally {
+      setIsSubmittingPost(false)
+    }
   }
 
   const getCanvasPoint = (event) => {
@@ -384,9 +421,9 @@ export default function App() {
     canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height)
   }
 
-  const pinDoodle = () => {
+  const pinDoodle = async () => {
     const canvas = doodleCanvasRef.current
-    if (!canvas) return
+    if (!canvas || isSubmittingPost) return
     const context = canvas.getContext('2d')
     const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data
     let hasDrawing = false
@@ -396,14 +433,79 @@ export default function App() {
         break
       }
     }
-    if (!hasDrawing) return
+    if (!hasDrawing) {
+      setPostsError('Draw something first, then pin your doodle.')
+      return
+    }
 
-    const image = canvas.toDataURL('image/png')
-    setDoodles((current) => [
-      ...current,
-      { id: `${Date.now()}-${Math.random()}`, image, color: current.length % 3 },
-    ])
-    clearDoodle()
+    setPostsError('')
+    setIsSubmittingPost(true)
+    try {
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'))
+      if (!blob) throw new Error('Could not prepare your drawing. Please try again.')
+
+      const post = await createVisitorDoodle(blob, visitorPosts.length % 3)
+      setVisitorPosts((current) => [...current, post])
+      clearDoodle()
+    } catch (error) {
+      console.error('Unable to publish visitor drawing.', error)
+      setPostsError(error instanceof Error ? error.message : 'Could not publish your drawing. Please try again.')
+    } finally {
+      setIsSubmittingPost(false)
+    }
+  }
+
+  const sendOwnerSignInLink = async (event) => {
+    event.preventDefault()
+    if (!supabase || isSendingOwnerLink) return
+
+    const email = ownerEmailInput.trim().toLowerCase()
+    if (!ownerEmail || email !== ownerEmail) {
+      setOwnerAuthError('Enter the owner email configured for this site.')
+      setOwnerAuthMessage('')
+      return
+    }
+
+    setOwnerAuthError('')
+    setOwnerAuthMessage('')
+    setIsSendingOwnerLink(true)
+    try {
+      const { error } = await supabase.auth.signInWithOtp({
+        email,
+        options: { emailRedirectTo: window.location.href },
+      })
+      if (error) throw error
+      setOwnerAuthMessage('Check the owner email inbox for your sign-in link.')
+    } catch (error) {
+      console.error('Unable to send the owner sign-in link.', error)
+      setOwnerAuthError(error instanceof Error ? error.message : 'Could not send the sign-in link. Please try again.')
+    } finally {
+      setIsSendingOwnerLink(false)
+    }
+  }
+
+  const signOutOwner = async () => {
+    if (!supabase) return
+    const { error } = await supabase.auth.signOut()
+    if (error) {
+      console.error('Unable to sign out the site owner.', error)
+      setOwnerAuthError(error.message)
+      return
+    }
+    setIsOwner(false)
+    setOwnerAuthMessage('')
+  }
+
+  const removeVisitorPost = async (post) => {
+    if (!isOwner) return
+    setPostsError('')
+    try {
+      await deleteVisitorPost(post)
+      setVisitorPosts((current) => current.filter((item) => item.id !== post.id))
+    } catch (error) {
+      console.error('Unable to delete visitor post.', error)
+      setPostsError(error instanceof Error ? error.message : 'Could not delete the post. Please try again.')
+    }
   }
 
   const openWindow = (entry, width, height, anchorElement) => {
@@ -490,9 +592,12 @@ export default function App() {
 
       <main className="dashboard" id="top">
         <section className="hero-banner" aria-labelledby="hero-title">
-          <div className="hero-persona">
-            <img className="banner-persona" src={publicAsset('tatyana-waving-transparent.png')} alt="Tatyana waving hello" />
-          </div>
+          <img
+            className="hero-character"
+            src={publicAsset('hero-character-transparent.gif')}
+            alt=""
+            aria-hidden="true"
+          />
           <div className="hero-copy">
             <p className="eyebrow"><span /> art with purpose</p>
             <h1 id="hero-title">Hi! I'm <em>Tatyana.</em></h1>
@@ -533,7 +638,7 @@ export default function App() {
             </nav>
           </article>
 
-          <section className="content-panel portfolio-panel" aria-label="Research, projects, adventures, and Costa Rica">
+          <section className="content-panel portfolio-panel" aria-label="Research, projects, and adventures">
             <div className="tab-list" role="tablist" aria-label="Portfolio categories">
               {Object.keys(portfolioTabs).map((tab) => (
                 <button
@@ -589,14 +694,16 @@ export default function App() {
             <p className="eyebrow">things i love to make</p>
             <h2 id="creative-title">creative work<span>.</span></h2>
             <div className="creative-list">
-              {Object.keys(creativeCategories).map((category, index) => (
+              {Object.keys(creativeCategories).map((category) => (
                 <button
                   className="creative-entry"
                   key={category}
                   type="button"
                   onClick={(event) => openCreativeCategory(category, event.currentTarget)}
                 >
-                  <span className="creative-icon" aria-hidden="true">{['✳', '✿', '♡'][index]}</span>
+                  <span className="creative-icon" aria-hidden="true">
+                    {category === 'Animations' ? '▶' : category === 'Illustrations' ? '✿' : '♡'}
+                  </span>
                   <span>{category}</span>
                   <span className="entry-arrow" aria-hidden="true">↗︎</span>
                 </button>
@@ -643,6 +750,51 @@ export default function App() {
               </div>
               <button type="button" className="notes-close" onClick={() => setShowNotes(false)} aria-label="Close notes">×</button>
             </header>
+            <div className="notes-owner-tools">
+              {isOwner ? (
+                <>
+                  <span>Signed in as site owner</span>
+                  <button type="button" onClick={signOutOwner}>sign out</button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowOwnerLogin((current) => !current)
+                    setOwnerAuthError('')
+                    setOwnerAuthMessage('')
+                  }}
+                  disabled={!isSupabaseConfigured}
+                >
+                  {showOwnerLogin ? 'close owner sign-in' : 'owner sign-in'}
+                </button>
+              )}
+            </div>
+            {showOwnerLogin && !isOwner && isSupabaseConfigured && (
+              <form className="owner-login-form" onSubmit={sendOwnerSignInLink}>
+                <label htmlFor="owner-email">Owner email</label>
+                <div>
+                  <input
+                    id="owner-email"
+                    type="email"
+                    autoComplete="email"
+                    value={ownerEmailInput}
+                    onChange={(event) => setOwnerEmailInput(event.target.value)}
+                    required
+                  />
+                  <button type="submit" className="note-submit" disabled={isSendingOwnerLink}>
+                    {isSendingOwnerLink ? 'sending…' : 'send sign-in link'}
+                  </button>
+                </div>
+              </form>
+            )}
+            {ownerAuthMessage && <p className="notes-status" role="status">{ownerAuthMessage}</p>}
+            {ownerAuthError && <p className="notes-status notes-status--error" role="alert">{ownerAuthError}</p>}
+            {!isSupabaseConfigured && (
+              <p className="notes-status" role="status">
+                Shared notes are not set up yet. The site owner needs to connect the Supabase project.
+              </p>
+            )}
             <div className="notes-tabs" role="tablist" aria-label="Leave a note or doodle">
               <button type="button" role="tab" aria-selected={notesTab === 'write'} className={notesTab === 'write' ? 'is-active' : ''} onClick={() => setNotesTab('write')}>write a note</button>
               <button type="button" role="tab" aria-selected={notesTab === 'draw'} className={notesTab === 'draw' ? 'is-active' : ''} onClick={() => setNotesTab('draw')}>draw a doodle</button>
@@ -667,7 +819,9 @@ export default function App() {
                     maxLength={40}
                     aria-label="Your name (optional)"
                   />
-                  <button type="submit" className="note-submit">pin it!</button>
+                  <button type="submit" className="note-submit" disabled={!isSupabaseConfigured || isSubmittingPost}>
+                    {isSubmittingPost ? 'pinning…' : 'pin it!'}
+                  </button>
                 </div>
               </form>
             ) : (
@@ -688,25 +842,52 @@ export default function App() {
                   <label>color <input type="color" value={doodleColor} onChange={(event) => setDoodleColor(event.target.value)} /></label>
                   <label>brush <input type="range" min="2" max="14" value={doodleSize} onChange={(event) => setDoodleSize(Number(event.target.value))} /></label>
                   <button type="button" onClick={clearDoodle}>clear</button>
-                  <button type="button" className="note-submit" onClick={pinDoodle}>pin doodle!</button>
+                  <button
+                    type="button"
+                    className="note-submit"
+                    onClick={pinDoodle}
+                    disabled={!isSupabaseConfigured || isSubmittingPost}
+                  >
+                    {isSubmittingPost ? 'pinning…' : 'pin doodle!'}
+                  </button>
                 </div>
               </div>
             )}
+            {postsError && <p className="notes-status notes-status--error" role="alert">{postsError}</p>}
             <div className="notes-list" aria-live="polite">
-              {notes.length ? notes.map((note) => (
-                <article className={`sticky-note sticky-note-${note.color}`} key={note.id}>
-                  <p>{note.message}</p>
-                  <span>By {note.author}</span>
-                </article>
-              )) : null}
-              {doodles.map((doodle) => (
-                <article className={`sticky-note sticky-note-${doodle.color}`} key={doodle.id}>
-                  <img className="sticky-doodle" src={doodle.image} alt="Visitor doodle" />
+              {postsStatus === 'loading' && <p className="notes-empty">Loading shared notes…</p>}
+              {postsStatus === 'error' && (
+                <div className="notes-empty">
+                  <p>{postsError || 'Could not load notes and drawings.'}</p>
+                  <button type="button" onClick={() => void loadVisitorPosts()}>try again</button>
+                </div>
+              )}
+              {postsStatus === 'ready' && visitorPosts.map((post) => (
+                <article className={`sticky-note sticky-note-${post.color}`} key={post.id}>
+                  {post.image ? (
+                    <img className="sticky-doodle" src={post.image} alt="Visitor drawing" />
+                  ) : (
+                    <>
+                      <p>{post.message}</p>
+                      <span>By {post.author}</span>
+                    </>
+                  )}
+                  {isOwner && (
+                    <button
+                      type="button"
+                      className="sticky-note-delete"
+                      onClick={() => void removeVisitorPost(post)}
+                      aria-label={`Delete ${post.image ? 'drawing' : `note by ${post.author}`}`}
+                      title="Delete this post"
+                    >
+                      ×
+                    </button>
+                  )}
                 </article>
               ))}
-              {!notes.length && !doodles.length ? (
+              {postsStatus === 'ready' && !visitorPosts.length && (
                 <p className="notes-empty">Be the first to leave a little kindness here!</p>
-              ) : null}
+              )}
             </div>
           </section>
         </div>

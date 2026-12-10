@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 
 const portfolioArt = [
   {
@@ -33,8 +33,6 @@ const portfolioArt = [
 ]
 
 export default function PortfolioPage() {
-  const carouselRef = useRef(null)
-
   useEffect(() => {
     try {
       const savedTheme = localStorage.getItem('theme')
@@ -45,15 +43,6 @@ export default function PortfolioPage() {
       // Keep the default light palette if storage is unavailable.
     }
   }, [])
-
-  const scrollCarousel = (direction) => {
-    const carousel = carouselRef.current
-    if (!carousel) return
-
-    const card = carousel.querySelector('.portfolio-art-card')
-    const distance = card ? card.getBoundingClientRect().width + 20 : carousel.clientWidth
-    carousel.scrollBy({ left: distance * direction, behavior: 'smooth' })
-  }
 
   return (
     <main className="portfolio-page">
@@ -68,15 +57,11 @@ export default function PortfolioPage() {
         <p>Explore my illustration and design work. My animations are in the Projects tab on the homepage.</p>
       </section>
 
-      <section className="portfolio-carousel-section" aria-label="Portfolio artwork">
-        <div className="portfolio-carousel-controls">
+      <section className="portfolio-gallery-section" aria-label="Portfolio artwork">
+        <div className="portfolio-gallery-heading">
           <span>Selected work</span>
-          <div>
-            <button type="button" aria-label="Scroll to previous artwork" onClick={() => scrollCarousel(-1)}>←︎</button>
-            <button type="button" aria-label="Scroll to next artwork" onClick={() => scrollCarousel(1)}>→︎</button>
-          </div>
         </div>
-        <div className="portfolio-carousel" ref={carouselRef} tabIndex="0" aria-label="Scrollable portfolio carousel">
+        <div className="portfolio-masonry" aria-label="Portfolio gallery">
           {portfolioArt.map((art) => (
             <article className="portfolio-art-card" key={art.src}>
               <div className="portfolio-art-image">
@@ -91,7 +76,15 @@ export default function PortfolioPage() {
                     <img src={art.src} alt={art.alt} />
                   </a>
                 ) : (
-                  <img src={art.src} alt={art.alt} />
+                  <a
+                    className="portfolio-image-link"
+                    href={art.src}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`View full-size artwork: ${art.title}`}
+                  >
+                    <img src={art.src} alt={art.alt} />
+                  </a>
                 )}
               </div>
               <div className="portfolio-art-copy">
@@ -102,12 +95,10 @@ export default function PortfolioPage() {
                     View full campaign PDF <span aria-hidden="true">↗︎</span>
                   </a>
                 )}
-                <div className="portfolio-summary-space" aria-label="Space for a project summary" />
               </div>
             </article>
           ))}
         </div>
-        <p className="portfolio-scroll-hint" aria-hidden="true">scroll or swipe sideways to see more →︎</p>
       </section>
     </main>
   )
