@@ -27,13 +27,33 @@ function toVisitorPost(row, client) {
 
 export async function fetchVisitorPosts() {
   const client = requireSupabase()
-  const { data, error } = await client
-    .from(notesTable)
-    .select(noteColumns)
-    .order('created_at', { ascending: true })
+  const posts = []
+  const pageSize = 200
 
-  if (error) throw error
-  return data.map((row) => toVisitorPost(row, client))
+  for (let offset = 0; ; offset += pageSize) {
+    const { data, error } = await client
+      .from(notesTable)
+      .select(noteColumns)
+      .order('created_at', { ascending: true })
+      .order('id', { ascending: true })
+      .range(offset, offset + pageSize - 1)
+
+    if (error) throw error
+    posts.push(...data.map((row) => toVisitorPost(row, client)))
+    if (data.length < pageSize) return posts
+  }
+}
+
+export function subscribeToVisitorPosts(refresh) {
+  const client = requireSupabase()
+  const channel = client
+    .channel(`visitor-notes-${crypto.randomUUID()}`)
+    .on('postgres_changes', { event: '*', schema: 'public', table: notesTable }, refresh)
+    .subscribe((status) => {
+      if (status === 'SUBSCRIBED') refresh()
+    })
+
+  return () => { void client.removeChannel(channel) }
 }
 
 export async function createVisitorNote({ message, author, color }) {

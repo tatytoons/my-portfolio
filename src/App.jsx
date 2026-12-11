@@ -9,6 +9,7 @@ import {
   createVisitorNote,
   deleteVisitorPost,
   fetchVisitorPosts,
+  subscribeToVisitorPosts,
 } from './lib/visitorNotes.js'
 
 const portfolioTabs = {
@@ -156,23 +157,28 @@ export default function App() {
   const [isSendingOwnerLink, setIsSendingOwnerLink] = useState(false)
   const doodleCanvasRef = useRef(null)
   const isDrawingRef = useRef(false)
+  const postsRequestRef = useRef(0)
 
-  const loadVisitorPosts = useCallback(async () => {
+  const loadVisitorPosts = useCallback(async ({ background = false } = {}) => {
     if (!isSupabaseConfigured) {
       setPostsStatus('unconfigured')
       return
     }
 
-    setPostsStatus('loading')
-    setPostsError('')
+    const request = ++postsRequestRef.current
+    if (!background) {
+      setPostsStatus('loading')
+      setPostsError('')
+    }
     try {
       const posts = await fetchVisitorPosts()
+      if (request !== postsRequestRef.current) return
       setVisitorPosts(posts)
       setPostsStatus('ready')
     } catch (error) {
       console.error('Unable to load visitor notes and drawings.', error)
-      setPostsError('Could not load notes and drawings. Please try again.')
-      setPostsStatus('error')
+      if (request !== postsRequestRef.current) return
+      setPostsStatus((status) => background && status === 'ready' ? status : 'error')
     }
   }, [])
 
@@ -242,8 +248,21 @@ export default function App() {
   }, [soundEnabled])
 
   useEffect(() => {
+    if (!showNotes || !isSupabaseConfigured) return undefined
+
     void loadVisitorPosts()
-  }, [loadVisitorPosts])
+    const refresh = () => void loadVisitorPosts({ background: true })
+    const unsubscribe = subscribeToVisitorPosts(refresh)
+    const refreshOnReturn = () => {
+      if (document.visibilityState === 'visible') refresh()
+    }
+    document.addEventListener('visibilitychange', refreshOnReturn)
+    return () => {
+      unsubscribe()
+      document.removeEventListener('visibilitychange', refreshOnReturn)
+      postsRequestRef.current += 1
+    }
+  }, [showNotes, loadVisitorPosts])
 
   useEffect(() => {
     if (!supabase) return undefined
@@ -333,7 +352,9 @@ export default function App() {
         author: noteAuthor.trim() || 'a visitor',
         color: visitorPosts.length % 3,
       })
-      setVisitorPosts((current) => [...current, post])
+      setVisitorPosts((current) => current.some((item) => item.id === post.id) ? current : [...current, post])
+      setPostsStatus('ready')
+      void loadVisitorPosts({ background: true })
       setNoteText('')
       setNoteAuthor('')
     } catch (error) {
@@ -409,7 +430,9 @@ export default function App() {
       if (!blob) throw new Error('Could not prepare your drawing. Please try again.')
 
       const post = await createVisitorDoodle(blob, visitorPosts.length % 3)
-      setVisitorPosts((current) => [...current, post])
+      setVisitorPosts((current) => current.some((item) => item.id === post.id) ? current : [...current, post])
+      setPostsStatus('ready')
+      void loadVisitorPosts({ background: true })
       clearDoodle()
     } catch (error) {
       console.error('Unable to publish visitor drawing.', error)
@@ -466,6 +489,7 @@ export default function App() {
     try {
       await deleteVisitorPost(post)
       setVisitorPosts((current) => current.filter((item) => item.id !== post.id))
+      void loadVisitorPosts({ background: true })
     } catch (error) {
       console.error('Unable to delete visitor post.', error)
       setPostsError(error instanceof Error ? error.message : 'Could not delete the post. Please try again.')
@@ -755,7 +779,7 @@ export default function App() {
                     setOwnerAuthError('')
                     setOwnerAuthMessage('')
                   }}
-                  disabled={!isSupabaseConfigured}
+                  disabled={!isSupabaseConfigured || !ownerEmail}
                 >
                   {showOwnerLogin ? 'close owner sign-in' : 'owner sign-in'}
                 </button>
@@ -785,6 +809,9 @@ export default function App() {
               <p className="notes-status" role="status">
                 Shared notes are not set up yet. The site owner needs to connect the Supabase project.
               </p>
+            )}
+            {isSupabaseConfigured && (
+              <p className="notes-status">Pinned notes and doodles are public and visible on all devices.</p>
             )}
             <div className="notes-tabs" role="tablist" aria-label="Leave a note or doodle">
               <button type="button" role="tab" aria-selected={notesTab === 'write'} className={notesTab === 'write' ? 'is-active' : ''} onClick={() => setNotesTab('write')}>write a note</button>
