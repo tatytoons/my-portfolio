@@ -357,6 +357,7 @@ export default function App() {
       void loadVisitorPosts({ background: true })
       setNoteText('')
       setNoteAuthor('')
+      setNotesTab('read')
     } catch (error) {
       console.error('Unable to publish visitor note.', error)
       setPostsError(error instanceof Error ? error.message : 'Could not publish your note. Please try again.')
@@ -434,6 +435,7 @@ export default function App() {
       setPostsStatus('ready')
       void loadVisitorPosts({ background: true })
       clearDoodle()
+      setNotesTab('read')
     } catch (error) {
       console.error('Unable to publish visitor drawing.', error)
       setPostsError(error instanceof Error ? error.message : 'Could not publish your drawing. Please try again.')
@@ -813,9 +815,10 @@ export default function App() {
             {isSupabaseConfigured && (
               <p className="notes-status">Pinned notes and doodles are public and visible on all devices.</p>
             )}
-            <div className="notes-tabs" role="tablist" aria-label="Leave a note or doodle">
-              <button type="button" role="tab" aria-selected={notesTab === 'write'} className={notesTab === 'write' ? 'is-active' : ''} onClick={() => setNotesTab('write')}>write a note</button>
-              <button type="button" role="tab" aria-selected={notesTab === 'draw'} className={notesTab === 'draw' ? 'is-active' : ''} onClick={() => setNotesTab('draw')}>draw a doodle</button>
+            <div className="notes-tabs" role="group" aria-label="Visitor notes">
+              <button type="button" aria-pressed={notesTab === 'read'} className={notesTab === 'read' ? 'is-active' : ''} onClick={() => setNotesTab('read')}>read notes{postsStatus === 'ready' ? ` (${visitorPosts.length})` : ''}</button>
+              <button type="button" aria-pressed={notesTab === 'write'} className={notesTab === 'write' ? 'is-active' : ''} onClick={() => setNotesTab('write')}>write a note</button>
+              <button type="button" aria-pressed={notesTab === 'draw'} className={notesTab === 'draw' ? 'is-active' : ''} onClick={() => setNotesTab('draw')}>draw a doodle</button>
             </div>
             {notesTab === 'write' ? (
               <form className="note-form" onSubmit={addNote}>
@@ -842,7 +845,7 @@ export default function App() {
                   </button>
                 </div>
               </form>
-            ) : (
+            ) : notesTab === 'draw' && (
               <div className="doodle-panel">
                 <p className="doodle-help">Draw something tiny, silly, or sweet!</p>
                 <canvas
@@ -872,41 +875,43 @@ export default function App() {
               </div>
             )}
             {postsError && <p className="notes-status notes-status--error" role="alert">{postsError}</p>}
-            <div className="notes-list" aria-live="polite">
-              {postsStatus === 'loading' && <p className="notes-empty">Loading shared notes…</p>}
-              {postsStatus === 'error' && (
-                <div className="notes-empty">
-                  <p>{postsError || 'Could not load notes and drawings.'}</p>
-                  <button type="button" onClick={() => void loadVisitorPosts()}>try again</button>
-                </div>
-              )}
-              {postsStatus === 'ready' && visitorPosts.map((post) => (
-                <article className={`sticky-note sticky-note-${post.color}`} key={post.id}>
-                  {post.image ? (
-                    <img className="sticky-doodle" src={post.image} alt="Visitor drawing" />
-                  ) : (
-                    <>
-                      <p>{post.message}</p>
-                      <span>By {post.author}</span>
-                    </>
-                  )}
-                  {isOwner && (
-                    <button
-                      type="button"
-                      className="sticky-note-delete"
-                      onClick={() => void removeVisitorPost(post)}
-                      aria-label={`Delete ${post.image ? 'drawing' : `note by ${post.author}`}`}
-                      title="Delete this post"
-                    >
-                      ×
-                    </button>
-                  )}
-                </article>
-              ))}
-              {postsStatus === 'ready' && !visitorPosts.length && (
-                <p className="notes-empty">Be the first to leave a little kindness here!</p>
-              )}
-            </div>
+            {notesTab === 'read' && (
+              <div className="notes-list" aria-live="polite">
+                {postsStatus === 'loading' && <p className="notes-empty">Loading shared notes…</p>}
+                {postsStatus === 'error' && (
+                  <div className="notes-empty">
+                    <p>{postsError || 'Could not load notes and drawings.'}</p>
+                    <button type="button" onClick={() => void loadVisitorPosts()}>try again</button>
+                  </div>
+                )}
+                {postsStatus === 'ready' && visitorPosts.map((post) => (
+                  <article className={`sticky-note sticky-note-${post.color}`} key={post.id}>
+                    {post.image ? (
+                      <img className="sticky-doodle" src={post.image} alt="Visitor drawing" />
+                    ) : (
+                      <>
+                        <p>{post.message}</p>
+                        <span>By {post.author}</span>
+                      </>
+                    )}
+                    {isOwner && (
+                      <button
+                        type="button"
+                        className="sticky-note-delete"
+                        onClick={() => void removeVisitorPost(post)}
+                        aria-label={`Delete ${post.image ? 'drawing' : `note by ${post.author}`}`}
+                        title="Delete this post"
+                      >
+                        ×
+                      </button>
+                    )}
+                  </article>
+                ))}
+                {postsStatus === 'ready' && !visitorPosts.length && (
+                  <p className="notes-empty">Be the first to leave a little kindness here!</p>
+                )}
+              </div>
+            )}
           </section>
         </div>
       )}
