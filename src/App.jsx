@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import SiteLogo from './components/SiteLogo.jsx'
 import Window from './components/Window.jsx'
-import { linkedInUrl } from './lib/contactLinks.js'
+import { contactEmail, linkedInUrl } from './lib/contactLinks.js'
 import { animationStudies, characterLoops, characterStudies, illustrationStudies } from './lib/portfolioWork.js'
 import { isSupabaseConfigured, ownerEmail, supabase } from './lib/supabase.js'
 import {
@@ -52,7 +52,6 @@ const portfolioTabs = {
 const creativeCategories = {
   Animations: characterStudies,
   Illustrations: illustrationStudies,
-  Collaborations: ['Collaboration 1', 'Collaboration 2', 'Collaboration 3'],
 }
 
 const publicAsset = (filename) => new URL(`${import.meta.env.BASE_URL}${filename}`, document.baseURI).href
@@ -584,7 +583,7 @@ export default function App() {
         <section className="hero-banner" aria-labelledby="hero-title">
           <div className="hero-character-area">
             <img
-              className="hero-character"
+              className="hero-character character-animation"
               src={publicAsset(characterLoops.banner.src)}
               alt=""
               aria-hidden="true"
@@ -593,6 +592,27 @@ export default function App() {
           <div className="hero-copy">
             <p className="eyebrow"><span /> art with purpose</p>
             <h1 id="hero-title">Hi! I'm <em>Tatyana.</em></h1>
+            <div className="hero-social-links" role="group" aria-label="Social media">
+              <a className="instagram-icon" href="https://www.instagram.com/tatyanatoons/" target="_blank" rel="noreferrer" aria-label="Tatyana Toons on Instagram">
+                <InstagramIcon />
+                Instagram
+              </a>
+              <a className="linkedin-icon" href={linkedInUrl} target="_blank" rel="noreferrer" aria-label="Tatyana Figuereo on LinkedIn">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6.5 8.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM5 10h3v10H5zm5 0h3v1.4a3.7 3.7 0 0 1 3-1.6c2.5 0 3.5 1.6 3.5 4V20h-3v-5.6c0-1.2-.4-1.9-1.5-1.9s-2 .8-2 2V20h-3z" />
+                </svg>
+                LinkedIn
+              </a>
+              <button className="social-placeholder" type="button" disabled aria-label="TikTok" title="TikTok">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 3h3c.3 2.4 1.7 3.9 4 4.1v3a7.6 7.6 0 0 1-4-1.3v6.5a5.8 5.8 0 1 1-5.8-5.8v3a2.8 2.8 0 1 0 2.8 2.8z" />
+                </svg>
+                TikTok
+              </button>
+              <button className="social-placeholder" type="button" disabled aria-label="Behance" title="Behance">
+                <span aria-hidden="true">Bē</span> Behance
+              </button>
+            </div>
             <p className="mission">
               I'm an illustrator, animator, and storyteller who loves combining art, creativity, and environmental science to tell meaningful stories and make a positive impact
             </p>
@@ -613,16 +633,15 @@ export default function App() {
               <h2>{showFaq ? 'faq' : 'more about me'}<span>.</span></h2>
               {showFaq ? (
                 <div className="faq-copy" role="region" aria-label="Frequently asked questions" tabIndex={0}>
-                  <p><strong>What do I do?</strong><br />I explore ideas and make thoughtful things.</p>
-                  <p><strong>What inspires my art?</strong><br />Wildlife, conservation, and the small details I notice in nature. I use illustration and animation to share what makes them worth a closer look.</p>
-                  <p><strong>What have I researched?</strong><br />I studied harvestmen from Costa Rica, focusing on their anatomy and evolutionary relationships. I also drew scientific illustrations to document their features.</p>
-                  <p><strong>What tools do I create with?</strong><br />My toolkit includes Procreate and Photoshop for illustration and After Effects for animation.</p>
-                  <p><strong>Where can I see more of my work?</strong><br />My <a href="./portfolio.html">portfolio</a> has my artwork and animations, and my <a href="./resume.html">field notes résumé</a> covers my research and fieldwork.</p>
-                  <p><strong>What am I open to?</strong><br />New projects, kind people, and collaboration.</p>
+                  <p><strong>What kinds of roles are you looking for?</strong><br />I’m interested in fieldwork, lab research, and public outreach. I’d be excited to monitor wildlife, help document specimens, or create educational materials for a conservation project.</p>
+                  <p><strong>Is there a particular species you want to work with?</strong><br />I’m open to working with many kinds of organisms. I’m especially drawn to projects that help endangered species and vulnerable populations recover.</p>
+                  <p><strong>What conservation research have you done?</strong><br />I’ve studied the anatomy and evolutionary relationships of harvestmen from Costa Rica. I also made scientific illustrations to document their features. You can read more on my <a href="./research.html">research page</a>.</p>
+                  <p><strong>How would you use art in conservation?</strong><br />I’d use illustration to show details people might miss, animation to explain how a species depends on its habitat, and advertising to give people a clear way to help.</p>
+                  <p><strong>Where can I see your work or get in touch?</strong><br />My <a href="./portfolio.html">portfolio</a> has examples of my illustration, animation, and campaign design. My <a href="./resume.html">field notes résumé</a> covers my research and fieldwork. If you have a project in mind, use the <strong>contact</strong> button to reach me.</p>
                 </div>
               ) : (
                 <p className="panel-description">
-                  I'm an ambitious and creative individual passionate about environmental conservation, wildlife, and art, driven by a desire to combine science and visual storytelling to inspire others, raise awareness, and make a meaningful impact on the world around me.
+                  I’m looking for work that helps protect endangered species and gives vulnerable populations a chance to recover. I’m open to working with many kinds of organisms and taking on different roles, from fieldwork and lab research to the behind-the-scenes work that brings conservation to the public. I’d love to use illustration, animation, and advertising to make conservation science easier to understand and show people how they can help.
                 </p>
               )}
             </div>
@@ -706,7 +725,7 @@ export default function App() {
                   onClick={(event) => openCreativeCategory(category, event.currentTarget)}
                 >
                   <span className="creative-icon" aria-hidden="true">
-                    {category === 'Animations' ? '▶' : category === 'Illustrations' ? '✿' : '♡'}
+                    {category === 'Animations' ? '▶' : '✿'}
                   </span>
                   <span>{category}</span>
                   <span className="entry-arrow" aria-hidden="true">↗︎</span>
@@ -731,22 +750,6 @@ export default function App() {
             >
               <MicrophoneIcon />
               <span className="sound-toggle-status" aria-hidden="true">{soundEnabled ? 'on' : 'off'}</span>
-            </button>
-            <a className="instagram-icon" href="https://www.instagram.com/tatyanatoons/" target="_blank" rel="noreferrer" aria-label="Tatyana Toons on Instagram">
-              <InstagramIcon />
-            </a>
-            <a className="linkedin-icon" href={linkedInUrl} target="_blank" rel="noreferrer" aria-label="Tatyana Figuereo on LinkedIn">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M6.5 8.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM5 10h3v10H5zm5 0h3v1.4a3.7 3.7 0 0 1 3-1.6c2.5 0 3.5 1.6 3.5 4V20h-3v-5.6c0-1.2-.4-1.9-1.5-1.9s-2 .8-2 2V20h-3z" />
-              </svg>
-            </a>
-            <button className="footer-social-placeholder" type="button" disabled aria-label="TikTok" title="TikTok">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M14 3h3c.3 2.4 1.7 3.9 4 4.1v3a7.6 7.6 0 0 1-4-1.3v6.5a5.8 5.8 0 1 1-5.8-5.8v3a2.8 2.8 0 1 0 2.8 2.8z" />
-              </svg>
-            </button>
-            <button className="footer-social-placeholder" type="button" disabled aria-label="Behance" title="Behance">
-              <span aria-hidden="true">Bē</span>
             </button>
             <button className="mail-link" type="button" onClick={openContact} aria-label="Open contact details">
               <MailIcon />
@@ -943,12 +946,12 @@ export default function App() {
               <dl className="contact-details">
                 <div>
                   <dt>Email</dt>
-                  <dd>tatyanatoons@gmail.com</dd>
+                  <dd>{contactEmail}</dd>
                 </div>
               </dl>
               <a
                 className="contact-email-button"
-                href="mailto:tatyanatoons@gmail.com?subject=Hello%20Tatyana"
+                href={`mailto:${contactEmail}?subject=Hello%20Tatyana`}
                 onClick={() => setShowEmailThanks(true)}
               >
                 Send me an email
@@ -961,32 +964,24 @@ export default function App() {
             <div className="artwork-gallery">
               <p className="detail-lead">A little gallery for my {selectedEntry.category.toLowerCase()}.</p>
               <div className="artwork-grid">
-                {creativeCategories[selectedEntry.category].map((entry, index) => (
+                {creativeCategories[selectedEntry.category].map((entry) => (
                   selectedEntry.category === 'Illustrations' ? (
                     <figure className="artwork-placeholder illustration-card" key={entry.src}>
                       <img className="artwork-image" src={publicAsset(entry.src)} alt={entry.alt} loading="lazy" />
                       <figcaption className="artwork-placeholder-label">{entry.title}</figcaption>
                     </figure>
                   ) : (
-                    <div className="artwork-placeholder" key={entry.src ?? entry}>
-                      {selectedEntry.category === 'Animations' ? (
-                        <video
-                          className="artwork-image"
-                          src={publicAsset(entry.src)}
-                          aria-label={entry.title}
-                          autoPlay
-                          loop
-                          muted
-                          playsInline
-                          controls
-                        />
-                      ) : (
-                        <>
-                          <span className="artwork-placeholder-icon" aria-hidden="true">{['✳', '✿', '♡'][index]}</span>
-                          <span className="artwork-placeholder-label">{entry}</span>
-                          <span className="artwork-placeholder-note">Artwork placeholder</span>
-                        </>
-                      )}
+                    <div className="artwork-placeholder" key={entry.src}>
+                      <video
+                        className="artwork-image"
+                        src={publicAsset(entry.src)}
+                        aria-label={entry.title}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        controls
+                      />
                     </div>
                   )
                 ))}

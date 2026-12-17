@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import SiteLogo from './components/SiteLogo.jsx'
+import { projectDetails } from './lib/projectDetails.js'
+import PageHomeLink from './components/PageHomeLink.jsx'
 import { animationStudies, characterLoops, illustrationStudies } from './lib/portfolioWork.js'
 
 const illustrationWork = [
@@ -39,6 +40,66 @@ const portfolioViews = [
   { id: 'design', label: 'Design' },
 ]
 
+const portfolioGroups = [
+  { category: 'illustration', pieces: [...illustrationWork, ...illustrationStudies] },
+  { category: 'animations', pieces: [...animationStudies, ...Object.values(characterLoops)] },
+  { category: 'design', pieces: designWork },
+]
+
+const projectId = (piece) => piece.src.split('/').at(-1).split('.')[0]
+function projectHref(piece) {
+  const params = new URLSearchParams({ work: projectId(piece) })
+  if (new URLSearchParams(window.location.search).get('from') === 'resume') params.set('from', 'resume')
+  return `./portfolio.html?${params}`
+}
+
+const sonicSeries = illustrationStudies.filter((piece) => piece.chapter).sort((a, b) => a.chapter - b.chapter)
+const otherFanArt = illustrationStudies.filter((piece) => !piece.chapter)
+
+function ProjectDetail({ piece }) {
+  const [purpose, process, tools] = projectDetails[projectId(piece)]
+  const isVideo = piece.src.endsWith('.mp4')
+
+  return (
+    <article className="portfolio-project-detail">
+      <h1>{piece.chapterTitle ?? piece.title}</h1>
+      {piece.chapter && <p>Part {piece.chapter} of {sonicSeries.length} · Sonic Through the Years</p>}
+      {piece.description && <p>{piece.description}</p>}
+      <div className="portfolio-project-layout">
+        <div className="portfolio-project-media">
+          {isVideo ? (
+            <video src={`./${piece.src}`} poster={piece.poster && `./${piece.poster}`} controls playsInline preload="metadata" aria-label={piece.title} />
+          ) : (
+            <img src={`./${piece.src}`} alt={piece.alt ?? piece.title} />
+          )}
+          {!isVideo && (
+            <a className="portfolio-pdf-link" href={`./${piece.pdf ?? piece.src}`} target="_blank" rel="noreferrer">
+              {piece.pdf ? 'View full campaign PDF' : 'Open full-size artwork'} ↗
+            </a>
+          )}
+        </div>
+        <div className="portfolio-project-notes">
+          <section><h2>Why it was made</h2><p>{purpose}</p></section>
+          <section><h2>Thought process</h2><p>{process}</p></section>
+          <section><h2>Tools and materials</h2><p>{tools}</p></section>
+        </div>
+      </div>
+      {piece.chapter && (
+        <nav className="portfolio-series-nav" aria-label="Sonic Through the Years">
+          <h2>Explore the series</h2>
+          <ol>
+            {sonicSeries.map((chapter) => (
+              <li key={chapter.src}>
+                <a href={projectHref(chapter)} aria-current={chapter === piece ? 'page' : undefined}>{chapter.chapterTitle}</a>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
+    </article>
+  )
+}
+
 function StillArtGallery({ artwork }) {
   return (
     <div className="portfolio-grid">
@@ -46,17 +107,15 @@ function StillArtGallery({ artwork }) {
         <article className="portfolio-art-card" key={art.src}>
           <div className="portfolio-art-image">
             <a
-              className={art.pdf ? 'portfolio-pdf-preview' : 'portfolio-image-link'}
-              href={`./${art.pdf ?? art.src}`}
-              target="_blank"
-              rel="noreferrer"
-              aria-label={art.pdf ? `Open full PDF: ${art.title}` : `View full-size artwork: ${art.title}`}
+              className="portfolio-image-link"
+              href={projectHref(art)}
+              aria-label={`View project: ${art.title}`}
             >
               <img src={`./${art.src}`} alt={art.alt} loading="lazy" />
             </a>
           </div>
           <div className="portfolio-art-copy">
-            <h3>{art.title}</h3>
+            <h3><a href={projectHref(art)}>{art.title}</a></h3>
             {art.description && <p>{art.description}</p>}
             {art.pdf && (
               <a className="portfolio-pdf-link" href={`./${art.pdf}`} target="_blank" rel="noreferrer">
@@ -71,6 +130,10 @@ function StillArtGallery({ artwork }) {
 }
 
 export default function PortfolioPage() {
+  const requestedProject = new URLSearchParams(window.location.search).get('work')
+  const projectGroup = portfolioGroups.find(({ pieces }) => pieces.some((piece) => projectId(piece) === requestedProject))
+  const project = projectGroup?.pieces.find((piece) => projectId(piece) === requestedProject)
+
   const [activeView, setActiveView] = useState(() => {
     const requestedView = window.location.hash.slice(1)
     return portfolioViews.find((view) => view.id === requestedView)?.id ?? 'illustration'
@@ -87,91 +150,105 @@ export default function PortfolioPage() {
     }
   }, [])
 
+  useEffect(() => {
+    if (project) document.title = `${project.chapterTitle ?? project.title} | Tatyana Toons`
+  }, [project])
+
   return (
     <main className="portfolio-page">
       <header className="portfolio-page-header">
-        <a className="portfolio-home-link" href="./index.html"><SiteLogo /> Back to home</a>
+        <PageHomeLink allowResumeReturn portfolioCategory={projectGroup?.category} />
         <span>Tatyana Toons</span>
       </header>
 
-      <section className="portfolio-page-intro" aria-labelledby="portfolio-page-title">
-        <p className="eyebrow"><span /> art, stories &amp; little discoveries</p>
-        <h1 id="portfolio-page-title" className="page-transition-element" style={{ '--page-transition-name': 'portfolio-title' }}>My portfolio<span>.</span></h1>
-        <div className="portfolio-view-picker" role="group" aria-label="Portfolio category">
-          {portfolioViews.map(({ id, label }) => (
-            <button
-              key={id}
-              type="button"
-              aria-pressed={activeView === id}
-              onClick={() => {
-                setActiveView(id)
-                window.history.replaceState(window.history.state, '', `#${id}`)
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      {activeView === 'illustration' && (
-        <div className="portfolio-gallery" id="illustration">
-          <section className="portfolio-gallery-section" aria-labelledby="original-art-title">
-            <h2 className="portfolio-gallery-heading" id="original-art-title">Original illustration</h2>
-            <StillArtGallery artwork={illustrationWork} />
-          </section>
-          <section className="portfolio-gallery-section" aria-labelledby="fan-art-title">
-            <h2 className="portfolio-gallery-heading" id="fan-art-title">Fan art</h2>
-            <StillArtGallery artwork={illustrationStudies} />
-          </section>
-        </div>
-      )}
-
-      {activeView === 'animations' && (
-        <div className="portfolio-gallery" id="animations">
-          <section className="portfolio-gallery-section" aria-labelledby="animation-studies-title">
-            <h2 className="portfolio-gallery-heading" id="animation-studies-title">Animation studies</h2>
-            <div className="portfolio-grid">
-              {animationStudies.map((video) => (
-                <article className="portfolio-art-card" key={video.src}>
-                  <div className="portfolio-motion-media portfolio-art-image">
-                    <video
-                      src={`./${video.src}`}
-                      poster={video.poster ? `./${video.poster}` : undefined}
-                      aria-label={video.title}
-                      controls
-                      playsInline
-                      preload={video.poster ? 'none' : 'metadata'}
-                    />
-                  </div>
-                  <div className="portfolio-art-copy"><h3>{video.title}</h3></div>
-                </article>
+      {project ? (
+        <ProjectDetail piece={project} />
+      ) : (
+        <>
+          <section className="portfolio-page-intro" aria-labelledby="portfolio-page-title">
+            <p className="eyebrow"><span /> art, stories &amp; little discoveries</p>
+            <h1 id="portfolio-page-title" className="page-transition-element" style={{ '--page-transition-name': 'portfolio-title' }}>My portfolio<span>.</span></h1>
+            <div className="portfolio-view-picker" role="group" aria-label="Portfolio category">
+              {portfolioViews.map(({ id, label }) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={activeView === id}
+                  onClick={() => {
+                    setActiveView(id)
+                    window.history.replaceState(window.history.state, '', `#${id}`)
+                  }}
+                >
+                  {label}
+                </button>
               ))}
             </div>
           </section>
-          <section className="portfolio-gallery-section" aria-labelledby="character-loops-title">
-            <h2 className="portfolio-gallery-heading" id="character-loops-title">Website character loops</h2>
-            <div className="portfolio-grid">
-              {Object.values(characterLoops).map((loop) => (
-                <article className="portfolio-art-card" key={loop.src}>
-                  <div className="portfolio-motion-media portfolio-loop-media portfolio-art-image">
-                    <img src={`./${loop.src}`} alt={loop.title} loading="lazy" />
-                  </div>
-                  <div className="portfolio-art-copy"><h3>{loop.title}</h3></div>
-                </article>
-              ))}
-            </div>
-          </section>
-        </div>
-      )}
 
-      {activeView === 'design' && (
-        <div className="portfolio-gallery portfolio-design-gallery" id="design">
-          <section className="portfolio-gallery-section" aria-labelledby="campaign-design-title">
-            <h2 className="portfolio-gallery-heading" id="campaign-design-title">Campaign design</h2>
-            <StillArtGallery artwork={designWork} />
-          </section>
-        </div>
+          {activeView === 'illustration' && (
+            <div className="portfolio-gallery" id="illustration">
+              <section className="portfolio-gallery-section" aria-labelledby="original-art-title">
+                <h2 className="portfolio-gallery-heading" id="original-art-title">Original illustration</h2>
+                <StillArtGallery artwork={illustrationWork} />
+              </section>
+              <section className="portfolio-gallery-section" aria-labelledby="fan-art-title">
+                  <h2 className="portfolio-gallery-heading" id="fan-art-title">Fan art</h2>
+                  <h3>Sonic Through the Years</h3>
+                  <p className="portfolio-series-intro">My freshman-year college art final called for three studies in different media and palettes. I turned them into one story, moving from early pixel graphics through a gold 2D transformation to a full-color reveal inspired by Sonic’s 2000s-era style.</p>
+                  <StillArtGallery artwork={sonicSeries.map((piece) => ({ ...piece, title: piece.chapterTitle }))} />
+                  <h3>More fan art</h3>
+                  <StillArtGallery artwork={otherFanArt} />
+              </section>
+            </div>
+          )}
+
+          {activeView === 'animations' && (
+            <div className="portfolio-gallery" id="animations">
+              <section className="portfolio-gallery-section" aria-labelledby="animation-studies-title">
+                <h2 className="portfolio-gallery-heading" id="animation-studies-title">Animation studies</h2>
+                <div className="portfolio-grid">
+                  {animationStudies.map((video) => (
+                    <article className="portfolio-art-card" key={video.src}>
+                      <div className="portfolio-motion-media portfolio-art-image">
+                        <video
+                          src={`./${video.src}`}
+                          poster={video.poster ? `./${video.poster}` : undefined}
+                          aria-label={video.title}
+                          controls
+                          playsInline
+                          preload={video.poster ? 'none' : 'metadata'}
+                        />
+                      </div>
+                      <div className="portfolio-art-copy"><h3><a href={projectHref(video)}>{video.title}</a></h3></div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+              <section className="portfolio-gallery-section" aria-labelledby="character-loops-title">
+                <h2 className="portfolio-gallery-heading" id="character-loops-title">Website character loops</h2>
+                <div className="portfolio-grid">
+                  {Object.values(characterLoops).map((loop) => (
+                    <article className="portfolio-art-card" key={loop.src}>
+                      <div className="portfolio-motion-media portfolio-loop-media portfolio-art-image">
+                        <a className="portfolio-image-link" href={projectHref(loop)}><img src={`./${loop.src}`} alt={loop.title} loading="lazy" /></a>
+                      </div>
+                      <div className="portfolio-art-copy"><h3><a href={projectHref(loop)}>{loop.title}</a></h3></div>
+                    </article>
+                  ))}
+                </div>
+              </section>
+            </div>
+          )}
+
+          {activeView === 'design' && (
+            <div className="portfolio-gallery portfolio-design-gallery" id="design">
+              <section className="portfolio-gallery-section" aria-labelledby="campaign-design-title">
+                <h2 className="portfolio-gallery-heading" id="campaign-design-title">Campaign design</h2>
+                <StillArtGallery artwork={designWork} />
+              </section>
+            </div>
+          )}
+        </>
       )}
     </main>
   )

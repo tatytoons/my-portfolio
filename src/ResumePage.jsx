@@ -1,9 +1,14 @@
-import { useEffect } from 'react'
-import SiteLogo from './components/SiteLogo.jsx'
+import { useEffect, useRef, useState } from 'react'
+import PageHomeLink from './components/PageHomeLink.jsx'
 import { linkedInUrl } from './lib/contactLinks.js'
 import { characterLoops } from './lib/portfolioWork.js'
 
 const publicAsset = (filename) => new URL(`${import.meta.env.BASE_URL}${filename}`, document.baseURI).href
+
+const resumeDocuments = [
+  { title: 'Simple résumé', filename: 'tatyana-simple-resume.pdf' },
+  { title: 'Designed résumé', filename: 'tatyana-field-notes-resume.pdf' },
+]
 
 const milestones = [
   {
@@ -11,7 +16,7 @@ const milestones = [
     kind: 'Research',
     title: 'Independent research · Cosmetus',
     subtitle: 'Opiliones (Cosmetidae), Costa Rica',
-    link: { href: './research.html', label: 'Read the Cosmetus research', transitionName: 'research-title' },
+    link: { href: './research.html?from=resume', label: 'Read the Cosmetus research', transitionName: 'research-title' },
     details: [
       'Studied morphology and phylogenomics, including questions around the genus Cosmetus and its non-monophyly.',
       'Created scientific illustrations and analyzed spine morphology.',
@@ -22,7 +27,7 @@ const milestones = [
     date: 'May 2026',
     kind: 'Field notes',
     title: 'Costa Rica environmental field experience',
-    link: { href: './costa-rica.html', label: 'Explore the Costa Rica field experience', transitionName: 'costa-rica-title' },
+    link: { href: './costa-rica.html?from=resume', label: 'Explore the Costa Rica field experience', transitionName: 'costa-rica-title' },
     details: [
       "Made field observations and studied biodiversity across Costa Rica's ecosystems.",
       'Explored conservation, habitat connections, and climate impacts.',
@@ -33,7 +38,7 @@ const milestones = [
     date: '2024 to present',
     kind: 'The studio',
     title: 'Portfolio projects',
-    link: { href: './portfolio.html', label: 'View my portfolio', transitionName: 'portfolio-title' },
+    link: { href: './portfolio.html?from=resume', label: 'View my portfolio', transitionName: 'portfolio-title' },
     details: [
       'Create animation, illustration, and design work with environmental themes.',
       'Explore educational storytelling, environmental technology, and emerging ideas.',
@@ -64,6 +69,9 @@ const strengths = [
 ]
 
 export default function ResumePage() {
+  const [preview, setPreview] = useState(null)
+  const previewDialog = useRef(null)
+
   useEffect(() => {
     try {
       const savedTheme = localStorage.getItem('theme')
@@ -78,11 +86,8 @@ export default function ResumePage() {
   return (
     <main className="resume-page">
       <header className="portfolio-page-header resume-page-header">
-        <a className="portfolio-home-link" href="./index.html"><SiteLogo /> Back to home</a>
+        <PageHomeLink />
         <span>Field notes · Tatyana Figuereo</span>
-        <a className="resume-download-link" href="./tatyana-field-notes-resume.pdf" download>
-          Download résumé <span aria-hidden="true">↓︎</span>
-        </a>
       </header>
 
       <section className="field-notes-intro" aria-labelledby="field-notes-title">
@@ -90,9 +95,20 @@ export default function ResumePage() {
           <p className="eyebrow"><span aria-hidden="true">✳</span> a living field journal</p>
           <h1 id="field-notes-title">Where science meets <em>story.</em></h1>
           <div className="field-notes-actions">
-            <a className="resume-download-link" href="./tatyana-field-notes-resume.pdf" download>
-              Download one-page résumé <span aria-hidden="true">↓︎</span>
-            </a>
+            {resumeDocuments.map((document) => (
+              <button
+                className="resume-download-link"
+                key={document.filename}
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => {
+                  setPreview(document)
+                  previewDialog.current.showModal()
+                }}
+              >
+                {document.title}
+              </button>
+            ))}
             <a className="resume-text-link" href="#journey">Follow the trail <span aria-hidden="true">↓︎</span></a>
           </div>
         </div>
@@ -176,13 +192,25 @@ export default function ResumePage() {
         <div>
           <p className="eyebrow">follow up or say hello</p>
           <h2>Let’s make something meaningful.</h2>
-          <a href="mailto:tatyanafiguereo@gmail.com">tatyanafiguereo@gmail.com</a>
           <a href={linkedInUrl} target="_blank" rel="noreferrer">LinkedIn ↗︎</a>
         </div>
-        <a className="resume-download-link" href="./tatyana-field-notes-resume.pdf" download>
-          Take the résumé with you <span aria-hidden="true">↓︎</span>
-        </a>
       </footer>
+
+      <dialog className="resume-preview" ref={previewDialog} aria-labelledby="resume-preview-title" onClose={() => setPreview(null)}>
+        <div className="resume-preview-header">
+          <h2 id="resume-preview-title">{preview?.title}</h2>
+          <button className="resume-download-link" type="button" onClick={() => previewDialog.current.close()}>Close</button>
+        </div>
+        {preview && (
+          <>
+            <iframe src={publicAsset(preview.filename)} title={preview.title} />
+            <div className="resume-preview-actions">
+              <a className="resume-download-link" href={publicAsset(preview.filename)} download>Download PDF</a>
+              <a className="resume-text-link" href={publicAsset(preview.filename)} target="_blank" rel="noreferrer">Open PDF in a new tab ↗</a>
+            </div>
+          </>
+        )}
+      </dialog>
     </main>
   )
 }

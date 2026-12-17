@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import SiteLogo from './components/SiteLogo.jsx'
+import PageHomeLink from './components/PageHomeLink.jsx'
 
 const publicAsset = (filename) => new URL(`${import.meta.env.BASE_URL}${filename}`, document.baseURI).href
 
@@ -78,7 +78,7 @@ export default function ResearchPage() {
   return (
     <main className="research-page">
       <header className="portfolio-page-header research-page-header">
-        <a className="portfolio-home-link" href="./index.html"><SiteLogo /> Back to home</a>
+        <PageHomeLink allowResumeReturn />
         <span>Research notes · Moravian University</span>
         <a className="research-header-link" href="./resume.html">Field notes résumé ↗︎</a>
       </header>

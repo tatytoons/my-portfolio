@@ -3,16 +3,25 @@ export const illustrationStudies = [
     title: 'Sonic and Tails · Green Hill',
     src: 'illustrations/sonic-green-hill.jpg',
     alt: 'Hand-drawn Sonic and Tails artwork in a colorful Green Hill landscape.',
+    chapter: 3,
+    chapterTitle: 'Out of the Frame',
+    description: 'Full color · Alcohol-based markers',
   },
   {
     title: 'Sonic · Pixel Art Study',
     src: 'illustrations/sonic-pixel-art.jpg',
     alt: 'Black-and-white pixel-art-style Sonic scene with a city skyline and game-inspired landscape.',
+    chapter: 1,
+    chapterTitle: 'The Emerald Chase',
+    description: 'Black and white · Pencil and charcoal',
   },
   {
     title: 'Sonic and Tails · Character Study',
     src: 'illustrations/sonic-tails-study.jpg',
-    alt: 'Yellow-toned hand-drawn character study of Sonic and Tails.',
+    alt: 'Gold monochromatic painting of Tails carrying Sonic during their transformation.',
+    chapter: 2,
+    chapterTitle: 'The Golden Transformation',
+    description: 'Gold monochrome · Paint',
   },
   {
     title: 'Pikachu · Paper Collage',
@@ -22,9 +31,9 @@ export const illustrationStudies = [
 ]
 
 export const characterStudies = [
-  { title: 'Character animation 1', src: 'animation-artwork.mp4' },
-  { title: 'Character animation 2', src: 'animation-artwork-2.mp4' },
-  { title: 'Character animation 3', src: 'animation-artwork-3.mp4' },
+  { title: 'Primeape', src: 'animation-artwork.mp4' },
+  { title: 'Pikachu', src: 'animation-artwork-2.mp4' },
+  { title: 'Cubone', src: 'animation-artwork-3.mp4' },
 ]
 
 export const animationStudies = [
