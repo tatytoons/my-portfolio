@@ -35,9 +35,27 @@ const designWork = [
 ]
 
 const portfolioViews = [
-  { id: 'illustration', label: 'Illustration' },
-  { id: 'animations', label: 'Animation' },
+  { id: 'research', label: 'Research & Fieldwork' },
   { id: 'design', label: 'Design' },
+  { id: 'animations', label: 'Animation' },
+  { id: 'illustration', label: 'Illustration' },
+]
+
+const researchWork = [
+  {
+    title: 'Independent Research on Cosmetus',
+    src: 'research/cosmetus-poster-presentation.jpg',
+    alt: 'Tatyana presenting her Cosmetus research poster.',
+    href: './research.html',
+    description: 'I compared harvestman anatomy and DNA evidence to investigate how species in the genus Cosmetus are related. See the research poster and scientific illustrations.',
+  },
+  {
+    title: 'Costa Rica Fieldwork',
+    src: 'costa-rica/field-sampling.jpg',
+    alt: 'Researchers searching the forest floor in Costa Rica.',
+    href: './costa-rica.html',
+    description: 'I observed and collected harvestmen in their natural habitat and photographed other wildlife along the way. Explore my field notes and photos.',
+  },
 ]
 
 const portfolioGroups = [
@@ -108,14 +126,14 @@ function StillArtGallery({ artwork }) {
           <div className="portfolio-art-image">
             <a
               className="portfolio-image-link"
-              href={projectHref(art)}
+              href={art.href ?? projectHref(art)}
               aria-label={`View project: ${art.title}`}
             >
               <img src={`./${art.src}`} alt={art.alt} loading="lazy" />
             </a>
           </div>
           <div className="portfolio-art-copy">
-            <h3><a href={projectHref(art)}>{art.title}</a></h3>
+            <h3><a href={art.href ?? projectHref(art)}>{art.title}</a></h3>
             {art.description && <p>{art.description}</p>}
             {art.pdf && (
               <a className="portfolio-pdf-link" href={`./${art.pdf}`} target="_blank" rel="noreferrer">
@@ -136,7 +154,7 @@ export default function PortfolioPage() {
 
   const [activeView, setActiveView] = useState(() => {
     const requestedView = window.location.hash.slice(1)
-    return portfolioViews.find((view) => view.id === requestedView)?.id ?? 'illustration'
+    return portfolioViews.find((view) => view.id === requestedView)?.id ?? portfolioViews[0].id
   })
 
   useEffect(() => {
@@ -245,6 +263,15 @@ export default function PortfolioPage() {
               <section className="portfolio-gallery-section" aria-labelledby="campaign-design-title">
                 <h2 className="portfolio-gallery-heading" id="campaign-design-title">Campaign design</h2>
                 <StillArtGallery artwork={designWork} />
+              </section>
+            </div>
+          )}
+
+          {activeView === 'research' && (
+            <div className="portfolio-gallery portfolio-research-gallery" id="research">
+              <section className="portfolio-gallery-section" aria-labelledby="research-work-title">
+                <h2 className="portfolio-gallery-heading" id="research-work-title">Harvestmen in the field and lab</h2>
+                <StillArtGallery artwork={researchWork} />
               </section>
             </div>
           )}
